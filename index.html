@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Matdas Kuliah</title>
+<meta name="claude:search" content="Situs belajar Matematika Dasar untuk mahasiswa tahun pertama. Berisi ringkasan materi dengan contoh soal dan pembahasan: himpunan, logika, pertidaksamaan, fungsi, matriks, limit, turunan, dan integral. Ada pencarian dan filter topik. Tampilan seperti buku catatan berpetak, mirip blog materi matematika.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f8fa;--surface:#fff;--ink:#16202e;--muted:#5b6778;--line:#d6dde6;--accent:#0b6e6e;--accent-ink:#fff;--soft:#e3f1f1;--grid:rgba(11,110,110,.09);--serif:"Newsreader",Georgia,serif;--sans:"Figtree",system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--surface:#18212b;--ink:#e8eef5;--muted:#9aa8b8;--line:#2b3846;--accent:#5fc4c0;--accent-ink:#06201f;--soft:#173034;--grid:rgba(95,196,192,.1);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10161d;--surface:#18212b;--ink:#e8eef5;--muted:#9aa8b8;--line:#2b3846;--accent:#5fc4c0;--accent-ink:#06201f;--soft:#173034;--grid:rgba(95,196,192,.1);color-scheme:dark}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--serif);min-height:100%}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+header{background-color:var(--surface);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+.logo{font:600 20px var(--sans);color:var(--ink);text-decoration:none}
+.logo span{color:var(--accent)}
+button{font:600 14px var(--sans);cursor:pointer}
+.tb{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 10px}
+.hero{display:grid;grid-template-columns:1fr 150px;gap:12px;align-items:center;padding:10px 0 26px}
+h1{font:600 clamp(28px,7vw,40px)/1.15 var(--serif);margin:0 0 8px;letter-spacing:-.01em}
+.hero p{margin:0;color:var(--muted)}
+.hero svg{width:100%;height:auto}
+.ctl{padding:18px 0 6px;display:grid;gap:12px}
+input[type=search]{width:100%;font:16px var(--sans);padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 14px}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.list{display:grid;gap:12px;padding:12px 0 40px}
+.item{display:block;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.item:hover{border-color:var(--accent)}
+.item b{display:block;font:600 20px/1.3 var(--serif)}
+.item small{font:13px var(--sans);color:var(--accent)}
+.item p{margin:4px 0 0;color:var(--muted);font-size:15.5px;line-height:1.5}
+.empty{color:var(--muted);padding:20px 0;font-family:var(--sans)}
+article{padding:22px 0 50px}
+article h2{font:600 clamp(26px,6vw,34px)/1.2 var(--serif);margin:6px 0 14px}
+article h3{font:600 21px var(--serif);margin:28px 0 6px}
+.back{font:600 15px var(--sans);text-decoration:none}
+.m{font:italic 400 19px var(--serif);background:var(--soft);border-radius:6px;padding:10px 14px;margin:12px 0;overflow-x:auto;white-space:nowrap}
+.def{border-left:4px solid var(--accent);background:var(--surface);padding:10px 14px;border-radius:0 6px 6px 0;margin:14px 0}
+.ex{border:1px dashed var(--accent);border-radius:8px;padding:12px 16px;margin:16px 0;background:var(--surface)}
+.ex>b{font-family:var(--sans)}
+details{margin-top:8px}
+summary{cursor:pointer;font:600 15px var(--sans);color:var(--accent)}
+table{border-collapse:collapse;margin:12px 0;font-family:var(--sans);font-size:15px}
+td,th{border:1px solid var(--line);padding:6px 12px;text-align:center}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:34px;font:600 15px var(--sans)}
+.mx{display:inline-grid;grid-template-columns:repeat(var(--c),auto);gap:2px 14px;padding:2px 10px;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:6px;vertical-align:middle;font-style:normal;margin:0 4px;text-align:center}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);font:14px var(--sans)}
+@media (max-width:480px){.hero{grid-template-columns:1fr}.hero svg{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><a class="logo" href="#" id="home">Matdas<span>Kuliah</span></a><button class="tb" id="theme" aria-label="Ganti tema">Tema</button></div>
+<div class="hero"><div><h1>Matematika dasar untuk tahun pertama kuliah</h1><p>Ringkasan materi, contoh soal, dan pembahasan langkah demi langkah.</p></div>
+<svg viewBox="0 0 150 110" aria-hidden="true"><path d="M10 100H140M20 105V5" stroke="var(--muted)" stroke-width="1.2" fill="none"/><path d="M26 98C50 98 62 6 90 8S124 70 142 40" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="90" cy="8" r="4.5" fill="var(--accent)"/></svg></div>
+</div></header>
+<main class="wrap" id="app"></main>
+<footer><div class="wrap">Materi ditulis ulang secara orisinal sebagai bahan belajar. Cocokkan dengan silabus dosenmu.</div></footer>
+<script>
+const M=s=>{const r=s.split(';').map(x=>x.trim().split(/\s+/));return `<span class="mx" style="--c:${r[0].length}">${r.flat().map(c=>`<span>${c}</span>`).join('')}</span>`};
+const A=[
+{id:"himpunan",t:"Himpunan",title:"Himpunan dan operasinya",s:"Gabungan, irisan, selisih, dan komplemen.",b:`
+<p>Himpunan adalah kumpulan objek yang terdefinisi jelas. Objeknya disebut anggota (elemen).</p>
+<div class="def">Notasi: <i>x</i> ∈ <i>A</i> berarti <i>x</i> anggota <i>A</i>. <i>A</i> ⊆ <i>B</i> berarti setiap anggota <i>A</i> juga anggota <i>B</i>.</div>
+<h3>Operasi dasar</h3>
+<div class="m">A ∪ B = {x | x ∈ A atau x ∈ B}</div>
+<div class="m">A ∩ B = {x | x ∈ A dan x ∈ B}</div>
+<div class="m">A − B = {x | x ∈ A dan x ∉ B}</div>
+<p>Komplemen <i>A</i><sup>c</sup> adalah semua anggota semesta <i>S</i> yang tidak ada di <i>A</i>.</p>
+<h3>Hukum De Morgan</h3>
+<div class="m">(A ∪ B)ᶜ = Aᶜ ∩ Bᶜ &nbsp;&nbsp; (A ∩ B)ᶜ = Aᶜ ∪ Bᶜ</div>
+<div class="ex"><b>Contoh.</b> Jika <i>A</i> = {1,2,3,4} dan <i>B</i> = {3,4,5}, tentukan <i>A</i> ∪ <i>B</i>, <i>A</i> ∩ <i>B</i>, dan <i>A</i> − <i>B</i>.
+<details><summary>Lihat pembahasan</summary><p><i>A</i> ∪ <i>B</i> = {1,2,3,4,5}. <i>A</i> ∩ <i>B</i> = {3,4}. <i>A</i> − <i>B</i> = {1,2}.</p></details></div>
+<p>Banyak anggota gabungan dihitung dengan <i>n</i>(<i>A</i> ∪ <i>B</i>) = <i>n</i>(<i>A</i>) + <i>n</i>(<i>B</i>) − <i>n</i>(<i>A</i> ∩ <i>B</i>), agar irisan tidak terhitung dua kali.</p>`},
+{id:"logika",t:"Logika",title:"Logika proposisi",s:"Negasi, konjungsi, disjungsi, dan implikasi.",b:`
+<p>Proposisi adalah kalimat yang bernilai benar (B) atau salah (S), tidak keduanya.</p>
+<table><tr><th>p</th><th>q</th><th>p ∧ q</th><th>p ∨ q</th><th>p ⇒ q</th></tr>
+<tr><td>B</td><td>B</td><td>B</td><td>B</td><td>B</td></tr><tr><td>B</td><td>S</td><td>S</td><td>B</td><td>S</td></tr>
+<tr><td>S</td><td>B</td><td>S</td><td>B</td><td>B</td></tr><tr><td>S</td><td>S</td><td>S</td><td>S</td><td>B</td></tr></table>
+<div class="def">Implikasi <i>p</i> ⇒ <i>q</i> hanya salah ketika <i>p</i> benar dan <i>q</i> salah. Jika <i>p</i> salah, implikasinya otomatis benar.</div>
+<h3>Ekuivalensi penting</h3>
+<div class="m">p ⇒ q ≡ ¬p ∨ q ≡ ¬q ⇒ ¬p</div>
+<p>Bentuk ¬<i>q</i> ⇒ ¬<i>p</i> disebut kontraposisi. Ia selalu ekuivalen dengan implikasi awalnya, dan sering dipakai dalam pembuktian.</p>
+<div class="ex"><b>Contoh.</b> Tentukan negasi dari “Jika hujan, maka jalan basah”.
+<details><summary>Lihat pembahasan</summary><p>Negasi <i>p</i> ⇒ <i>q</i> adalah <i>p</i> ∧ ¬<i>q</i>. Jadi: “Hujan, tetapi jalan tidak basah”.</p></details></div>`},
+{id:"pertidaksamaan",t:"Pertidaksamaan",title:"Pertidaksamaan dan nilai mutlak",s:"Cara menyelesaikan dan menuliskan himpunan penyelesaian.",b:`
+<p>Pada pertidaksamaan, tanda berbalik arah jika kedua ruas dikali atau dibagi bilangan negatif.</p>
+<h3>Pertidaksamaan kuadrat</h3>
+<p>Cari akar, gambar garis bilangan, lalu uji tanda tiap selang.</p>
+<div class="ex"><b>Contoh.</b> Selesaikan <i>x</i>² − 5<i>x</i> + 6 &lt; 0.
+<details><summary>Lihat pembahasan</summary><p>Faktorkan: (<i>x</i> − 2)(<i>x</i> − 3) &lt; 0. Akarnya 2 dan 3. Uji <i>x</i> = 2,5: (0,5)(−0,5) &lt; 0, benar. Jadi penyelesaiannya 2 &lt; <i>x</i> &lt; 3, atau (2, 3).</p></details></div>
+<h3>Nilai mutlak</h3>
+<div class="m">|x| &lt; a ⇔ −a &lt; x &lt; a &nbsp;&nbsp; |x| &gt; a ⇔ x &lt; −a atau x &gt; a</div>
+<div class="ex"><b>Contoh.</b> Selesaikan |2<i>x</i> − 1| ≤ 5.
+<details><summary>Lihat pembahasan</summary><p>−5 ≤ 2<i>x</i> − 1 ≤ 5, tambah 1: −4 ≤ 2<i>x</i> ≤ 6, bagi 2: −2 ≤ <i>x</i> ≤ 3. Penyelesaian: [−2, 3].</p></details></div>`},
+{id:"fungsi",t:"Fungsi",title:"Fungsi, domain, dan komposisi",s:"Daerah asal, daerah hasil, dan fungsi invers.",b:`
+<p>Fungsi <i>f</i> memasangkan setiap <i>x</i> di domain dengan tepat satu nilai <i>f</i>(<i>x</i>) di range.</p>
+<h3>Menentukan domain</h3>
+<p>Dua larangan utama: penyebut tidak boleh nol, dan isi akar kuadrat tidak boleh negatif.</p>
+<div class="ex"><b>Contoh.</b> Tentukan domain <i>f</i>(<i>x</i>) = √(<i>x</i> − 1) / (<i>x</i> − 4).
+<details><summary>Lihat pembahasan</summary><p>Syarat akar: <i>x</i> ≥ 1. Syarat penyebut: <i>x</i> ≠ 4. Domain: [1, ∞) kecuali 4.</p></details></div>
+<h3>Komposisi dan invers</h3>
+<div class="m">(f ∘ g)(x) = f(g(x))</div>
+<div class="ex"><b>Contoh.</b> Jika <i>f</i>(<i>x</i>) = 2<i>x</i> + 3 dan <i>g</i>(<i>x</i>) = <i>x</i>², tentukan (<i>f</i> ∘ <i>g</i>)(<i>x</i>) dan <i>f</i>⁻¹(<i>x</i>).
+<details><summary>Lihat pembahasan</summary><p>(<i>f</i> ∘ <i>g</i>)(<i>x</i>) = 2<i>x</i>² + 3. Untuk invers, tulis <i>y</i> = 2<i>x</i> + 3, maka <i>x</i> = (<i>y</i> − 3)/2. Jadi <i>f</i>⁻¹(<i>x</i>) = (<i>x</i> − 3)/2.</p></details></div>`},
+{id:"matriks-pengertian",t:"Matriks",title:"Pengertian dan notasi matriks",s:"Definisi, ordo, elemen, dan kesamaan dua matriks.",b:`
+<h3>Pengertian dan notasi</h3>
+<p>Matriks adalah susunan bilangan dalam baris dan kolom. Matriks dengan <i>m</i> baris dan <i>n</i> kolom berordo <i>m</i>×<i>n</i>. Elemen di baris ke-<i>i</i> dan kolom ke-<i>j</i> ditulis <i>a</i><sub><i>ij</i></sub>.</p>
+<div class="m">A = ${M('1 2 3;4 5 6')} &nbsp; (ordo 2×3, a₁₂ = 2, a₂₃ = 6)</div>
+`},
+{id:"matriks-elemen",t:"Matriks",title:"Elemen matriks dan notasi indeks",s:"Cara menulis dan membaca elemen u11, u12, dst., serta kesamaan dua matriks.",b:`
+<h3>Notasi elemen</h3>
+<p>Setiap bilangan di dalam matriks disebut elemen (entri). Elemen diberi dua indeks: indeks pertama menunjukkan baris, indeks kedua menunjukkan kolom. Jadi <i>u</i><sub><i>ij</i></sub> adalah elemen pada baris ke-<i>i</i> dan kolom ke-<i>j</i>.</p>
+<div class="m">U = ${M('<i>u</i><sub>11</sub> <i>u</i><sub>12</sub> <i>u</i><sub>13</sub>;<i>u</i><sub>21</sub> <i>u</i><sub>22</sub> <i>u</i><sub>23</sub>')} &nbsp; (ordo 2×3)</div>
+<p>Indeks dibaca satu per satu: <i>u</i><sub>23</sub> dibaca “u dua tiga”, yaitu baris 2 kolom 3, bukan “u dua puluh tiga”. Matriks sering juga ditulis ringkas <i>U</i> = (<i>u</i><sub><i>ij</i></sub>).</p>
+<h3>Bentuk umum matriks <i>m</i>×<i>n</i></h3>
+<div class="m">U = ${M('<i>u</i><sub>11</sub> <i>u</i><sub>12</sub> ⋯ <i>u</i><sub>1<i>n</i></sub>;<i>u</i><sub>21</sub> <i>u</i><sub>22</sub> ⋯ <i>u</i><sub>2<i>n</i></sub>;⋮ ⋮ ⋱ ⋮;<i>u</i><sub><i>m</i>1</sub> <i>u</i><sub><i>m</i>2</sub> ⋯ <i>u</i><sub><i>mn</i></sub>')}</div>
+<p>Dengan <i>i</i> = 1, 2, …, <i>m</i> dan <i>j</i> = 1, 2, …, <i>n</i>. Banyak elemen seluruhnya adalah <i>m</i> × <i>n</i>.</p>
+<div class="ex"><b>Contoh 1.</b> Pada <i>U</i> = ${M('2 5 −1;0 3 7')}, tentukan <i>u</i><sub>12</sub>, <i>u</i><sub>23</sub>, dan letak elemen 3.
+<details><summary>Lihat pembahasan</summary><p><i>u</i><sub>12</sub> adalah baris 1 kolom 2, yaitu 5. <i>u</i><sub>23</sub> adalah baris 2 kolom 3, yaitu 7. Elemen 3 ada di baris 2 kolom 2, jadi <i>u</i><sub>22</sub> = 3.</p></details></div>
+<h3>Posisi khusus elemen pada matriks persegi</h3>
+<p>Pada matriks <i>n</i>×<i>n</i>: diagonal utama berisi <i>u</i><sub><i>ij</i></sub> dengan <i>i</i> = <i>j</i>. Elemen di atas diagonal memenuhi <i>i</i> &lt; <i>j</i>, dan di bawah diagonal memenuhi <i>i</i> &gt; <i>j</i>. Diagonal samping berisi elemen dengan <i>i</i> + <i>j</i> = <i>n</i> + 1.</p>
+<p>Dengan aturan indeks, jenis matriks mudah dinyatakan: matriks diagonal berarti <i>u</i><sub><i>ij</i></sub> = 0 untuk <i>i</i> ≠ <i>j</i>; matriks simetris berarti <i>u</i><sub><i>ij</i></sub> = <i>u</i><sub><i>ji</i></sub>; matriks identitas berarti <i>u</i><sub><i>ij</i></sub> = 1 jika <i>i</i> = <i>j</i> dan 0 jika <i>i</i> ≠ <i>j</i>.</p>
+<h3>Membentuk matriks dari aturan elemen</h3>
+<div class="ex"><b>Contoh 2.</b> Tulis matriks <i>A</i> berordo 2×3 dengan <i>a</i><sub><i>ij</i></sub> = 2<i>i</i> + <i>j</i>.
+<details><summary>Lihat pembahasan</summary><p>Baris 1 (<i>i</i> = 1): 2+1, 2+2, 2+3 = 3, 4, 5. Baris 2 (<i>i</i> = 2): 4+1, 4+2, 4+3 = 5, 6, 7. Jadi <i>A</i> = ${M('3 4 5;5 6 7')}.</p></details></div>
+<div class="ex"><b>Contoh 3.</b> Tulis matriks <i>B</i> berordo 3×3 dengan <i>b</i><sub><i>ij</i></sub> = <i>i</i> − <i>j</i>.
+<details><summary>Lihat pembahasan</summary><p>Hitung tiap elemen: <i>b</i><sub>11</sub> = 0, <i>b</i><sub>12</sub> = −1, <i>b</i><sub>13</sub> = −2, <i>b</i><sub>21</sub> = 1, <i>b</i><sub>22</sub> = 0, <i>b</i><sub>23</sub> = −1, <i>b</i><sub>31</sub> = 2, <i>b</i><sub>32</sub> = 1, <i>b</i><sub>33</sub> = 0. Jadi <i>B</i> = ${M('0 −1 −2;1 0 −1;2 1 0')}. Perhatikan <i>b</i><sub><i>ji</i></sub> = −<i>b</i><sub><i>ij</i></sub>, sehingga <i>B</i> antisimetris.</p></details></div>
+<h3>Operasi dalam bahasa elemen</h3>
+<div class="m">(A + B)<sub>ij</sub> = a<sub>ij</sub> + b<sub>ij</sub> &nbsp; (kA)<sub>ij</sub> = k·a<sub>ij</sub> &nbsp; (AB)<sub>ij</sub> = Σ<sub>k</sub> a<sub>ik</sub> b<sub>kj</sub></div>
+<p>Rumus terakhir menegaskan aturan baris × kolom: elemen <i>ij</i> hasil kali diperoleh dari baris ke-<i>i</i> matriks pertama dan kolom ke-<i>j</i> matriks kedua.</p>
+<h3>Kesamaan dua matriks</h3>
+<p>Dua matriks sama jika ordonya sama dan semua elemen yang seletak sama. Dari ${M('x 2;3 y')} = ${M('5 2;3 7')} diperoleh <i>x</i> = 5 dan <i>y</i> = 7.</p>
+<div class="ex"><b>Contoh.</b> Jika ${M('2a b;c 4')} = ${M('6 −1;0 d')}, tentukan <i>a</i> + <i>b</i> + <i>c</i> + <i>d</i>.
+<details><summary>Lihat pembahasan</summary><p>2<i>a</i> = 6 sehingga <i>a</i> = 3. Lalu <i>b</i> = −1, <i>c</i> = 0, <i>d</i> = 4. Jumlahnya 3 − 1 + 0 + 4 = 6.</p></details></div>`},
+{id:"matriks-jenis",t:"Matriks",title:"Jenis-jenis matriks",s:"Matriks baris, kolom, persegi, nol, diagonal, skalar, identitas, segitiga, simetris.",b:`
+<h3>Berdasarkan ordo</h3>
+<p><b>Matriks baris</b> hanya punya satu baris (1×<i>n</i>), contoh ${M('2 5 −1')}. <b>Matriks kolom</b> hanya punya satu kolom (<i>m</i>×1), contoh ${M('3;0;4')}. <b>Matriks persegi</b> berordo <i>n</i>×<i>n</i>; elemen <i>a</i><sub>11</sub>, <i>a</i><sub>22</sub>, … membentuk diagonal utama.</p>
+<h3>Berdasarkan elemen-elemennya</h3>
+<p><b>Persegi</b>: banyak baris = banyak kolom. <b>Diagonal</b>: elemen di luar diagonal utama nol. <b>Identitas</b> <i>I</i>: diagonal 1, lainnya 0. <b>Nol</b> <i>O</i>: semua elemen nol. <b>Segitiga atas/bawah</b>: elemen di bawah/atas diagonal nol. <b>Simetris</b>: <i>A</i> = <i>A</i><sup>T</sup>.</p>
+<div class="m">I₂ = ${M('1 0;0 1')} &nbsp; D = ${M('3 0;0 −2')}</div>
+<p><b>Matriks skalar</b> adalah matriks diagonal dengan elemen diagonal yang sama, misalnya ${M('4 0;0 4')}. <b>Matriks antisimetris</b> memenuhi <i>A</i><sup>T</sup> = −<i>A</i>, sehingga diagonalnya nol, misalnya ${M('0 2;−2 0')}.</p>
+<div class="ex"><b>Contoh.</b> Tentukan <i>x</i> agar ${M('1 x;4 3')} simetris.
+<details><summary>Lihat pembahasan</summary><p>Matriks simetris memenuhi <i>a</i><sub>12</sub> = <i>a</i><sub>21</sub>, jadi <i>x</i> = 4.</p></details></div>`},
+{id:"matriks-operasi",t:"Matriks",title:"Operasi pada matriks",s:"Penjumlahan, pengurangan, perkalian skalar, dan perkalian matriks.",b:`
+<h3>Penjumlahan, pengurangan, dan perkalian skalar</h3>
+<div class="m">${M('1 2;3 4')} + ${M('5 0;−1 2')} = ${M('6 2;2 6')}</div>
+<div class="m">3 ${M('1 −2;0 4')} = ${M('3 −6;0 12')}</div>
+<p><b>Penjumlahan dan pengurangan</b> hanya bisa untuk ordo yang sama, dilakukan elemen demi elemen. <b>Perkalian skalar</b> <i>kA</i> mengalikan setiap elemen dengan <i>k</i>.</p>
+<p><b>Perkalian matriks</b> <i>AB</i> hanya terdefinisi jika banyak kolom <i>A</i> sama dengan banyak baris <i>B</i>. Ordo (<i>m</i>×<i>n</i>)(<i>n</i>×<i>p</i>) menghasilkan <i>m</i>×<i>p</i>. Elemen <i>c</i><sub><i>ij</i></sub> adalah jumlah perkalian baris ke-<i>i</i> dari <i>A</i> dengan kolom ke-<i>j</i> dari <i>B</i>.</p>
+<div class="ex"><b>Contoh.</b> Jika <i>A</i> = ${M('1 2;3 4')} dan <i>B</i> = ${M('0 1;5 2')}, hitung <i>AB</i> dan <i>BA</i>.
+<details><summary>Lihat pembahasan</summary><p><i>AB</i>: baris 1 × kolom 1 = 1·0 + 2·5 = 10; baris 1 × kolom 2 = 1·1 + 2·2 = 5; baris 2 × kolom 1 = 3·0 + 4·5 = 20; baris 2 × kolom 2 = 3·1 + 4·2 = 11. Jadi <i>AB</i> = ${M('10 5;20 11')}.</p><p><i>BA</i> = ${M('3 4;11 18')}. Terlihat <i>AB</i> ≠ <i>BA</i>.</p></details></div>
+<div class="ex"><b>Contoh.</b> Jika <i>A</i> berordo 2×3 dan <i>B</i> berordo 3×4, tentukan ordo <i>AB</i> dan <i>BA</i>.
+<details><summary>Lihat pembahasan</summary><p>Kolom <i>A</i> (3) = baris <i>B</i> (3), jadi <i>AB</i> ada dan berordo 2×4. Untuk <i>BA</i>, kolom <i>B</i> (4) ≠ baris <i>A</i> (2), jadi <i>BA</i> tidak terdefinisi.</p></details></div>`},
+{id:"matriks-sifat-operasi",t:"Matriks",title:"Sifat-sifat operasi matriks",s:"Sifat penjumlahan, perkalian skalar, dan perkalian matriks.",b:`
+<h3>Sifat penjumlahan, skalar, dan perkalian</h3>
+<div class="def"><b>Penjumlahan dan skalar:</b> <i>A</i> + <i>B</i> = <i>B</i> + <i>A</i>; (<i>A</i> + <i>B</i>) + <i>C</i> = <i>A</i> + (<i>B</i> + <i>C</i>); <i>k</i>(<i>A</i> + <i>B</i>) = <i>kA</i> + <i>kB</i>.<br><b>Perkalian:</b> asosiatif (<i>AB</i>)<i>C</i> = <i>A</i>(<i>BC</i>); distributif <i>A</i>(<i>B</i> + <i>C</i>) = <i>AB</i> + <i>AC</i>; <i>AI</i> = <i>IA</i> = <i>A</i>.<br><b>Yang tidak berlaku:</b> secara umum <i>AB</i> ≠ <i>BA</i>, dan <i>AB</i> = <i>O</i> tidak berarti <i>A</i> = <i>O</i> atau <i>B</i> = <i>O</i>.</div>
+<div class="ex"><b>Contoh.</b> Tunjukkan <i>AB</i> = <i>O</i> padahal <i>A</i> ≠ <i>O</i> dan <i>B</i> ≠ <i>O</i>, dengan <i>A</i> = ${M('1 0;0 0')} dan <i>B</i> = ${M('0 0;0 1')}.
+<details><summary>Lihat pembahasan</summary><p>Baris 1 <i>A</i> = (1, 0) dikali kedua kolom <i>B</i> menghasilkan 0 dan 0. Baris 2 <i>A</i> adalah (0, 0), jadi hasilnya 0 dan 0. Maka <i>AB</i> = <i>O</i>.</p></details></div>`},
+{id:"matriks-transpos",t:"Matriks",title:"Transpos matriks",s:"Definisi transpos dan sifat-sifatnya.",b:`
+<h3>Definisi transpos</h3>
+<p>Transpos <i>A</i><sup>T</sup> diperoleh dengan menukar baris menjadi kolom.</p>
+<div class="m">(Aᵀ)ᵀ = A &nbsp; (A + B)ᵀ = Aᵀ + Bᵀ &nbsp; (kA)ᵀ = kAᵀ &nbsp; (AB)ᵀ = BᵀAᵀ</div>
+<p>Perhatikan urutan terbalik pada (<i>AB</i>)<sup>T</sup>.</p>
+<div class="ex"><b>Contoh.</b> Tentukan transpos dari <i>A</i> = ${M('1 2 3;4 5 6')}, lalu cek (<i>AB</i>)<sup>T</sup> = <i>B</i><sup>T</sup><i>A</i><sup>T</sup> untuk <i>A</i> = ${M('1 2;3 4')}, <i>B</i> = ${M('0 1;5 2')}.
+<details><summary>Lihat pembahasan</summary><p>Transpos <i>A</i> berordo 3×2: ${M('1 4;2 5;3 6')}. Untuk pengecekan, <i>AB</i> = ${M('10 5;20 11')} sehingga (<i>AB</i>)<sup>T</sup> = ${M('10 20;5 11')}. Sementara <i>B</i><sup>T</sup><i>A</i><sup>T</sup> = ${M('0 5;1 2')} ${M('1 3;2 4')} = ${M('10 20;5 11')}. Sama.</p></details></div>`},
+{id:"matriks-determinan",t:"Matriks",title:"Determinan matriks",s:"Determinan 2×2, aturan Sarrus 3×3, minor, dan kofaktor.",b:`
+<h3>Determinan 2×2 dan 3×3</h3>
+<p>Determinan hanya untuk matriks persegi. Ia berupa satu bilangan yang menunjukkan, antara lain, apakah matriks punya invers.</p>
+<div class="m">Ordo 2×2: det ${M('a b;c d')} = ad − bc</div>
+<p><b>Ordo 3×3 dengan aturan Sarrus.</b> Tulis ulang dua kolom pertama di sebelah kanan. Jumlahkan hasil kali tiga diagonal ke kanan-bawah, lalu kurangi jumlah hasil kali tiga diagonal ke kiri-bawah. Cara ini hanya berlaku untuk 3×3. Untuk ordo lebih besar, gunakan ekspansi kofaktor:</p>
+<div class="m">det A = a<sub>i1</sub>C<sub>i1</sub> + a<sub>i2</sub>C<sub>i2</sub> + … + a<sub>in</sub>C<sub>in</sub>, &nbsp; C<sub>ij</sub> = (−1)<sup>i+j</sup> M<sub>ij</sub></div>
+<p>Di sini <i>M</i><sub><i>ij</i></sub> (minor) adalah determinan setelah baris <i>i</i> dan kolom <i>j</i> dihapus, dan <i>C</i><sub><i>ij</i></sub> disebut kofaktor.</p>
+<div class="ex"><b>Contoh.</b> Hitung det <i>A</i> untuk <i>A</i> = ${M('2 1 3;0 −1 4;1 2 0')}.
+<details><summary>Lihat pembahasan</summary><p>Ekspansi baris 1: det = 2·(−1·0 − 4·2) − 1·(0·0 − 4·1) + 3·(0·2 − (−1)·1) = 2(−8) − 1(−4) + 3(1) = −16 + 4 + 3 = −9. Sarrus memberi hasil sama: (0 + 4 + 0) − (−3 + 16 + 0) = 4 − 13 = −9.</p></details></div>
+<div class="ex"><b>Contoh.</b> Hitung det ${M('4 3;2 5')}.
+<details><summary>Lihat pembahasan</summary><p>4·5 − 3·2 = 20 − 6 = 14.</p></details></div>`},
+{id:"matriks-sifat-determinan",t:"Matriks",title:"Sifat-sifat determinan",s:"Sifat baris, transpos, perkalian, dan matriks segitiga.",b:`
+<h3>Sifat-sifat yang perlu dihafal</h3>
+<div class="def">• det <i>A</i><sup>T</sup> = det <i>A</i><br>• Menukar dua baris mengubah tanda determinan.<br>• Dua baris sama, atau satu baris nol, membuat determinan 0.<br>• Mengalikan satu baris dengan <i>k</i> mengalikan determinan dengan <i>k</i>.<br>• Menambah kelipatan satu baris ke baris lain tidak mengubah determinan.<br>• det(<i>kA</i>) = <i>k</i><sup><i>n</i></sup> det <i>A</i> untuk matriks <i>n</i>×<i>n</i>.<br>• det(<i>AB</i>) = det <i>A</i> · det <i>B</i><br>• Matriks segitiga: determinan = hasil kali elemen diagonal.</div>
+<div class="ex"><b>Contoh.</b> Buktikan det(<i>AB</i>) = det <i>A</i> · det <i>B</i> untuk <i>A</i> = ${M('1 2;3 4')} dan <i>B</i> = ${M('0 1;5 2')}.
+<details><summary>Lihat pembahasan</summary><p>det <i>A</i> = 4 − 6 = −2 dan det <i>B</i> = 0 − 5 = −5, hasil kalinya 10. Dari <i>AB</i> = ${M('10 5;20 11')} diperoleh det = 110 − 100 = 10. Sama.</p></details></div>`},
+{id:"matriks-invers",t:"Matriks",title:"Invers matriks",s:"Syarat invers, rumus 2×2, adjoin, dan matriks singular.",b:`
+<h3>Syarat dan rumus invers</h3>
+<p>Matriks persegi <i>A</i> punya invers <i>A</i><sup>−1</sup> jika <i>AA</i><sup>−1</sup> = <i>A</i><sup>−1</sup><i>A</i> = <i>I</i>. Syaratnya det <i>A</i> ≠ 0 (matriks nonsingular). Jika det <i>A</i> = 0, matriks singular dan tidak punya invers.</p>
+<div class="m">Ordo 2×2: ${M('a b;c d')}⁻¹ = (1/(ad − bc)) ${M('d −b;−c a')}</div>
+<p>Untuk ordo lebih besar, pakai adjoin: <i>A</i><sup>−1</sup> = (1/det <i>A</i>) · adj(<i>A</i>), dengan adj(<i>A</i>) adalah transpos dari matriks kofaktor. Alternatif lain adalah operasi baris elementer pada [<i>A</i> | <i>I</i>] sampai kiri menjadi <i>I</i>.</p>
+<div class="ex"><b>Contoh.</b> Tentukan invers dari <i>A</i> = ${M('3 1;5 2')}.
+<details><summary>Lihat pembahasan</summary><p>det = 3·2 − 1·5 = 1 ≠ 0, jadi invers ada. <i>A</i><sup>−1</sup> = (1/1) ${M('2 −1;−5 3')}. Cek: <i>A</i><sup>−1</sup><i>A</i> memberi baris 1: (2·3 − 1·5, 2·1 − 1·2) = (1, 0); baris 2: (−5·3 + 3·5, −5·1 + 3·2) = (0, 1). Hasilnya <i>I</i>.</p></details></div>
+<div class="ex"><b>Contoh.</b> Apakah ${M('2 4;1 2')} punya invers?
+<details><summary>Lihat pembahasan</summary><p>det = 2·2 − 4·1 = 0, jadi matriks singular dan tidak punya invers.</p></details></div>`},
+{id:"matriks-sifat-invers",t:"Matriks",title:"Sifat-sifat invers matriks",s:"Invers dari invers, hasil kali, transpos, dan determinan invers.",b:`
+<h3>Sifat-sifat invers</h3>
+<div class="def">• (<i>A</i><sup>−1</sup>)<sup>−1</sup> = <i>A</i><br>• (<i>AB</i>)<sup>−1</sup> = <i>B</i><sup>−1</sup><i>A</i><sup>−1</sup> (urutan terbalik)<br>• (<i>A</i><sup>T</sup>)<sup>−1</sup> = (<i>A</i><sup>−1</sup>)<sup>T</sup><br>• (<i>kA</i>)<sup>−1</sup> = (1/<i>k</i>) <i>A</i><sup>−1</sup>, untuk <i>k</i> ≠ 0<br>• det(<i>A</i><sup>−1</sup>) = 1/det <i>A</i></div>
+<div class="ex"><b>Contoh.</b> Jika <i>A</i> berordo 2×2 dengan det <i>A</i> = 4, tentukan det(<i>A</i><sup>−1</sup>) dan det(2<i>A</i>).
+<details><summary>Lihat pembahasan</summary><p>det(<i>A</i><sup>−1</sup>) = 1/4. det(2<i>A</i>) = 2²·4 = 16.</p></details></div>`},
+{id:"matriks-spl",t:"Matriks",title:"Sistem persamaan linear dengan matriks",s:"Bentuk AX = B, solusi dengan invers, dan aturan Cramer.",b:`
+<h3>Bentuk AX = B dan penyelesaiannya</h3>
+<p>Sistem 2<i>x</i> + <i>y</i> = 5 dan <i>x</i> + 3<i>y</i> = 10 ditulis <i>AX</i> = <i>B</i>, dengan <i>A</i> = ${M('2 1;1 3')}, <i>X</i> = ${M('x;y')}, <i>B</i> = ${M('5;10')}. Jika <i>A</i> punya invers, maka <i>X</i> = <i>A</i><sup>−1</sup><i>B</i>.</p>
+<div class="ex"><b>Contoh.</b> Selesaikan sistem di atas.
+<details><summary>Lihat pembahasan</summary><p>det <i>A</i> = 2·3 − 1·1 = 5. <i>A</i><sup>−1</sup> = (1/5) ${M('3 −1;−1 2')}. Maka <i>X</i> = (1/5) ${M('3 −1;−1 2')} ${M('5;10')} = (1/5) ${M('5;15')} = ${M('1;3')}. Jadi <i>x</i> = 1 dan <i>y</i> = 3. Cek: 2(1) + 3 = 5 dan 1 + 3(3) = 10.</p><p><b>Aturan Cramer:</b> <i>x</i> = det <i>A</i><sub><i>x</i></sub> / det <i>A</i>, dengan <i>A</i><sub><i>x</i></sub> adalah <i>A</i> yang kolom <i>x</i>-nya diganti <i>B</i>. Di sini <i>x</i> = (5·3 − 1·10)/5 = 1.</p></details></div>
+<h3>Ringkasan</h3>
+<p>Urutan belajar yang disarankan: definisi dan jenis, operasi dan sifatnya, transpos, determinan, lalu invers dan penerapannya. Sifat urutan terbalik muncul di transpos dan invers: (<i>AB</i>)<sup>T</sup> = <i>B</i><sup>T</sup><i>A</i><sup>T</sup> dan (<i>AB</i>)<sup>−1</sup> = <i>B</i><sup>−1</sup><i>A</i><sup>−1</sup>.</p>`},
+{id:"limit",t:"Limit",title:"Limit fungsi",s:"Substitusi, faktorisasi, dan bentuk tak tentu 0/0.",b:`
+<p>Limit menggambarkan nilai yang didekati <i>f</i>(<i>x</i>) saat <i>x</i> mendekati suatu titik, bukan nilai di titik itu.</p>
+<div class="m">lim<sub>x→a</sub> f(x) = L</div>
+<h3>Strategi</h3>
+<p>Coba substitusi langsung dulu. Jika muncul 0/0, faktorkan, rasionalkan, atau sederhanakan.</p>
+<div class="ex"><b>Contoh 1.</b> Hitung lim<sub>x→2</sub> (<i>x</i>² − 4)/(<i>x</i> − 2).
+<details><summary>Lihat pembahasan</summary><p>Substitusi memberi 0/0. Faktorkan: (<i>x</i> − 2)(<i>x</i> + 2)/(<i>x</i> − 2) = <i>x</i> + 2. Saat <i>x</i> → 2 hasilnya 4.</p></details></div>
+<div class="ex"><b>Contoh 2.</b> Hitung lim<sub>x→∞</sub> (3<i>x</i>² + 1)/(<i>x</i>² − 5).
+<details><summary>Lihat pembahasan</summary><p>Bagi pembilang dan penyebut dengan <i>x</i>²: (3 + 1/<i>x</i>²)/(1 − 5/<i>x</i>²) → 3/1 = 3.</p></details></div>
+<p>Limit sepihak ada dan sama (kiri = kanan) adalah syarat agar limit dua sisi ada.</p>`},
+{id:"turunan",t:"Turunan",title:"Turunan dan aturan dasarnya",s:"Aturan pangkat, hasil kali, hasil bagi, dan rantai.",b:`
+<p>Turunan mengukur laju perubahan sesaat, sekaligus kemiringan garis singgung grafik.</p>
+<div class="m">f′(x) = lim<sub>h→0</sub> [f(x+h) − f(x)] / h</div>
+<h3>Aturan yang paling sering dipakai</h3>
+<div class="m">(xⁿ)′ = n·xⁿ⁻¹</div>
+<div class="m">(uv)′ = u′v + uv′ &nbsp;&nbsp; (u/v)′ = (u′v − uv′)/v²</div>
+<div class="m">[f(g(x))]′ = f′(g(x)) · g′(x)</div>
+<div class="ex"><b>Contoh.</b> Turunkan <i>y</i> = (3<i>x</i>² + 1)⁴.
+<details><summary>Lihat pembahasan</summary><p>Aturan rantai: pangkat 4 turun, lalu kali turunan isi. <i>y</i>′ = 4(3<i>x</i>² + 1)³ · 6<i>x</i> = 24<i>x</i>(3<i>x</i>² + 1)³.</p></details></div>
+<div class="ex"><b>Contoh.</b> Tentukan nilai maksimum <i>f</i>(<i>x</i>) = −<i>x</i>² + 6<i>x</i>.
+<details><summary>Lihat pembahasan</summary><p><i>f</i>′(<i>x</i>) = −2<i>x</i> + 6 = 0 memberi <i>x</i> = 3. Karena <i>f</i>″ = −2 &lt; 0, itu maksimum. <i>f</i>(3) = −9 + 18 = 9.</p></details></div>`},
+{id:"integral",t:"Integral",title:"Integral tak tentu dan tentu",s:"Antiturunan, substitusi, dan luas daerah.",b:`
+<p>Integral tak tentu adalah kebalikan turunan. Jangan lupa konstanta <i>C</i>.</p>
+<div class="m">∫ xⁿ dx = xⁿ⁺¹/(n+1) + C &nbsp;&nbsp; (n ≠ −1)</div>
+<div class="m">∫ 1/x dx = ln|x| + C</div>
+<h3>Integral tentu</h3>
+<div class="def">Teorema Dasar Kalkulus: ∫<sub>a</sub><sup>b</sup> <i>f</i>(<i>x</i>) d<i>x</i> = <i>F</i>(<i>b</i>) − <i>F</i>(<i>a</i>), dengan <i>F</i> antiturunan dari <i>f</i>.</div>
+<div class="ex"><b>Contoh 1.</b> Hitung ∫<sub>0</sub><sup>2</sup> (3<i>x</i>² + 2) d<i>x</i>.
+<details><summary>Lihat pembahasan</summary><p>Antiturunan: <i>x</i>³ + 2<i>x</i>. Di batas: (8 + 4) − 0 = 12.</p></details></div>
+<div class="ex"><b>Contoh 2 (substitusi).</b> Hitung ∫ 2<i>x</i>(<i>x</i>² + 1)⁵ d<i>x</i>.
+<details><summary>Lihat pembahasan</summary><p>Misal <i>u</i> = <i>x</i>² + 1, maka d<i>u</i> = 2<i>x</i> d<i>x</i>. Integralnya jadi ∫ <i>u</i>⁵ d<i>u</i> = <i>u</i>⁶/6 + C = (<i>x</i>² + 1)⁶/6 + C.</p></details></div>`}
+];
+const app=document.getElementById('app');let topic='Semua',q='';
+const tops=['Semua',...new Set(A.map(a=>a.t))];
+function list(){
+ app.innerHTML=`<div class="ctl"><input type="search" id="q" placeholder="Cari materi, misalnya limit" aria-label="Cari materi" value="${q.replace(/"/g,'&quot;')}"><div class="chips" id="ch"></div></div><div class="list" id="ls"></div>`;
+ const ch=document.getElementById('ch');
+ tops.forEach(t=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.setAttribute('aria-pressed',t===topic);b.onclick=()=>{topic=t;draw()};ch.appendChild(b)});
+ document.getElementById('q').oninput=e=>{q=e.target.value;fill()};fill();
+}
+function draw(){[...document.querySelectorAll('.chip')].forEach(b=>b.setAttribute('aria-pressed',b.textContent===topic));fill()}
+function fill(){
+ const r=A.filter(a=>(topic==='Semua'||a.t===topic)&&(a.title+a.s).toLowerCase().includes(q.trim().toLowerCase()));
+ document.getElementById('ls').innerHTML=r.length?r.map(a=>`<a class="item" href="#${a.id}"><small>${a.t}</small><b>${a.title}</b><p>${a.s}</p></a>`).join(''):'<div class="empty">Tidak ada materi yang cocok. Coba kata kunci lain atau pilih Semua.</div>';
+}
+function show(id){
+ const a=A.find(x=>x.id===id),sib=A.filter(x=>x.t===a.t),i=sib.indexOf(a);
+ app.innerHTML=`<article><a class="back" href="#" onclick="topic='${a.t}'">← ${a.t}</a><div style="font:13px var(--sans);color:var(--muted)">Bagian ${i+1} dari ${sib.length}</div><h2>${a.title}</h2>${a.b}<div class="nav">${i>0?`<a href="#${sib[i-1].id}">← ${sib[i-1].title}</a>`:'<span></span>'}${i<sib.length-1?`<a href="#${sib[i+1].id}">${sib[i+1].title} →</a>`:''}</div></article>`;
+ scrollTo(0,0);
+}
+function route(){const h=location.hash.slice(1);A.some(a=>a.id===h)?show(h):list()}
+addEventListener('hashchange',route);route();
+document.getElementById('theme').onclick=()=>{const r=document.documentElement,d=matchMedia('(prefers-color-scheme:dark)').matches;const cur=r.dataset.theme||(d?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark'};
+</script>
+</body>
+</html>
