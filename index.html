@@ -52,6 +52,18 @@ summary{cursor:pointer;font:600 15px var(--sans);color:var(--accent)}
 table{border-collapse:collapse;margin:12px 0;font-family:var(--sans);font-size:15px}
 td,th{border:1px solid var(--line);padding:6px 12px;text-align:center}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:34px;font:600 15px var(--sans)}
+.anim{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:14px;margin:16px 0}
+.anim .row{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.g{display:inline-grid;grid-template-columns:repeat(var(--c),auto);gap:4px;padding:4px 8px;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:6px}
+.c{min-width:34px;height:34px;display:grid;place-items:center;border-radius:6px;font:600 16px var(--sans);transition:background .4s,color .4s,transform .4s,opacity .4s}
+.c.r{background:var(--soft)}
+.c.h{background:var(--accent);color:var(--accent-ink);transform:scale(1.15)}
+.c.h2{background:#b45309;color:#fff;transform:scale(1.15)}
+.c.d{opacity:.45}
+.eq{min-height:3.4em;margin:10px 0;text-align:center;font:italic 18px/1.5 var(--serif)}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center;font-family:var(--sans)}
+.anim select{font:16px var(--sans);padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.c{transition:none}}
 .mx{display:inline-grid;grid-template-columns:repeat(var(--c),auto);gap:2px 14px;padding:2px 10px;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:6px;vertical-align:middle;font-style:normal;margin:0 4px;text-align:center}
 footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);font:14px var(--sans)}
 @media (max-width:480px){.hero{grid-template-columns:1fr}.hero svg{display:none}}
@@ -67,6 +79,102 @@ footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);f
 <footer><div class="wrap">Materi ditulis ulang secara orisinal sebagai bahan belajar. Cocokkan dengan silabus dosenmu.</div></footer>
 <script>
 const M=s=>{const r=s.split(';').map(x=>x.trim().split(/\s+/));return `<span class="mx" style="--c:${r[0].length}">${r.flat().map(c=>`<span>${c}</span>`).join('')}</span>`};
+const P=s=>s.split(';').map(r=>r.trim().split(/\s+/));
+const F=v=>String(v).replace('-','−'),N=v=>v<0?'('+F(v)+')':F(v);
+const G=(m,cl)=>`<div class="g ${cl}" style="--c:${m[0].length}">${m.map((r,i)=>r.map((v,j)=>`<span class="c" data-i="${i}" data-j="${j}">${F(v)}</span>`).join('')).join('')}</div>`;
+const Q=(el,sel,i,j)=>el.querySelector(`${sel} [data-i="${i}"][data-j="${j}"]`);
+function ctl(el,T,draw){
+ let s=0,t=null;
+ el.insertAdjacentHTML('beforeend','<div class="btns"><button class="tb pl">▶ Putar</button><button class="tb nx">Langkah ▸</button><button class="tb rs">Ulang</button></div>');
+ const pl=el.querySelector('.pl');
+ const stop=()=>{clearInterval(t);t=null;pl.textContent='▶ Putar'};
+ const go=n=>{s=Math.max(0,Math.min(T,n));draw(s);if(s>=T)stop()};
+ pl.onclick=()=>{if(t)return stop();if(s>=T)go(0);pl.textContent='⏸ Jeda';t=setInterval(()=>el.isConnected?go(s+1):clearInterval(t),1500)};
+ el.querySelector('.nx').onclick=()=>{stop();go(s+1)};
+ el.querySelector('.rs').onclick=()=>{stop();go(0)};
+ draw(0);
+}
+function aMul(el){
+ const A=P(el.dataset.a).map(r=>r.map(Number)),B=P(el.dataset.b).map(r=>r.map(Number)),m=A.length,n=B.length,p=B[0].length;
+ const C=A.map(r=>B[0].map((_,j)=>r.reduce((x,v,k)=>x+v*B[k][j],0)));
+ el.innerHTML=`<div class="row">${G(A,'ga')}<b>×</b>${G(B,'gb')}<b>=</b>${G(C.map(r=>r.map(()=>'?')),'gc')}</div><div class="eq"></div>`;
+ const eq=el.querySelector('.eq');
+ ctl(el,m*p*n,s=>{
+  el.querySelectorAll('.c').forEach(c=>c.className='c');
+  el.querySelectorAll('.gc .c').forEach(c=>c.textContent='?');
+  if(!s){eq.textContent='Tekan Langkah atau Putar untuk melihat alurnya.';return}
+  const x=s-1,e=(x/n)|0,k=x%n,i=(e/p)|0,j=e%p;
+  A[i].forEach((_,t)=>Q(el,'.ga',i,t).classList.add('r'));
+  B.forEach((_,t)=>Q(el,'.gb',t,j).classList.add('r'));
+  Q(el,'.ga',i,k).className='c h';Q(el,'.gb',k,j).className='c h';
+  C.forEach((r,a)=>r.forEach((v,b)=>{const c=Q(el,'.gc',a,b),q=a*p+b;if(q<e||(q==e&&k==n-1))c.textContent=F(v);if(q==e)c.classList.add(k==n-1?'h':'r')}));
+  eq.innerHTML=`<i>c</i><sub>${i+1}${j+1}</sub> = `+A[i].slice(0,k+1).map((v,t)=>`${N(v)}·${N(B[t][j])}`).join(' + ')+(k==n-1?` = <b>${F(C[i][j])}</b>`:'');
+ });
+}
+function aSar(el){
+ const M=P(el.dataset.m).map(r=>r.map(Number)),X=M.map(r=>[...r,r[0],r[1]]);
+ el.innerHTML=`<div class="row">${G(X,'gx')}</div><div class="eq"></div>`;
+ const eq=el.querySelector('.eq'),S=[0,1,2,3,4,5].map(d=>{const k=d%3,cells=[0,1,2].map(r=>[r,d<3?k+r:k+2-r]),pr=cells.map(([r,c])=>X[r][c]);return{cells,pr,v:pr[0]*pr[1]*pr[2],cl:d<3?'h':'h2'}});
+ ctl(el,6,s=>{
+  el.querySelectorAll('.c').forEach((c,i)=>c.className='c'+(i%5>2?' d':''));
+  if(!s){eq.textContent='Tekan Langkah untuk menelusuri tiap diagonal. Dua kolom di kanan adalah salinan kolom 1 dan 2.';return}
+  const st=S[s-1];st.cells.forEach(([r,c])=>Q(el,'.gx',r,c).className='c '+st.cl);
+  let t=S.slice(0,s).map((u,i)=>`${i<3?'↘':'↙'} ${u.pr.map(N).join('·')} = ${F(u.v)}`).join('<br>');
+  if(s==6){const a=S[0].v+S[1].v+S[2].v,b=S[3].v+S[4].v+S[5].v;t+=`<br><b>det = ${F(a)} − ${F(b)} = ${F(a-b)}</b>`}
+  eq.innerHTML=t;
+ });
+}
+function aIdx(el){
+ const M=P(el.dataset.m),m=M.length,n=M[0].length,o=k=>[...Array(k)].map((_,i)=>`<option>${i+1}</option>`).join('');
+ el.innerHTML=`<div class="row">${G(M,'gx')}</div><div class="btns" style="margin-top:10px">i = <select class="si">${o(m)}</select> j = <select class="sj">${o(n)}</select></div><div class="eq"></div>`;
+ const f=()=>{const i=el.querySelector('.si').value-1,j=el.querySelector('.sj').value-1;
+  el.querySelectorAll('.c').forEach(c=>c.className='c');
+  M[0].forEach((_,t)=>Q(el,'.gx',i,t).classList.add('r'));M.forEach((_,t)=>Q(el,'.gx',t,j).classList.add('r'));
+  Q(el,'.gx',i,j).className='c h';
+  el.querySelector('.eq').innerHTML=`<i>u</i><sub>${i+1}${j+1}</sub> = baris ${i+1}, kolom ${j+1} = <b>${F(M[i][j])}</b>`};
+ el.querySelectorAll('select').forEach(x=>x.onchange=f);f();
+}
+function aInv(el){
+ const X=P(el.dataset.m).map(r=>r.map(Number)),[a,b]=X[0],[c,d]=X[1],D=a*d-b*c,R=[[d,-b],[-c,a]],I=R.map(r=>r.map(v=>+(v/D).toFixed(3)));
+ el.innerHTML=`<div class="row">${G(X,'ga')}<b>→</b>${G(R,'gc')}</div><div class="eq"></div>`;
+ const eq=el.querySelector('.eq'),ga=(i,j)=>Q(el,'.ga',i,j),gc=(i,j)=>Q(el,'.gc',i,j);
+ ctl(el,4,s=>{
+  el.querySelectorAll('.c').forEach(c=>c.className='c');
+  el.querySelectorAll('.gc .c').forEach(c=>c.textContent='?');
+  if(!s){eq.textContent='Matriks kiri adalah A. Matriks kanan akan terisi langkah demi langkah menjadi A⁻¹.';return}
+  if(s==1){ga(0,0).className='c h';ga(1,1).className='c h';ga(0,1).className='c h2';ga(1,0).className='c h2';eq.innerHTML=`Hitung dulu det = <i>ad</i> − <i>bc</i> = ${N(a)}·${N(d)} − ${N(b)}·${N(c)} = <b>${F(D)}</b>. Karena tidak nol, invers ada.`}
+  if(s>=2){gc(0,0).textContent=F(d);gc(1,1).textContent=F(a)}
+  if(s==2){[ga(0,0),ga(1,1),gc(0,0),gc(1,1)].forEach(c=>c.className='c h');eq.innerHTML='Tukar posisi <i>a</i> dan <i>d</i>.'}
+  if(s>=3){gc(0,1).textContent=F(-b);gc(1,0).textContent=F(-c)}
+  if(s==3){[ga(0,1),ga(1,0),gc(0,1),gc(1,0)].forEach(c=>c.className='c h2');eq.innerHTML='Ganti tanda <i>b</i> dan <i>c</i> (nol tetap nol).'}
+  if(s==4){I.forEach((r,i)=>r.forEach((v,j)=>{gc(i,j).textContent=F(v);gc(i,j).className='c h'}));eq.innerHTML=`Kalikan dengan 1/det = 1/${F(D)}: <i>A</i><sup>−1</sup> = (1/${F(D)}) ${M(R.map(r=>r.map(F).join(' ')).join(';'))}`}
+ });
+}
+function aKof(el){
+ const X=P(el.dataset.m).map(r=>r.map(Number)),mn=j=>{const r=[1,2].map(i=>[0,1,2].filter(c=>c!=j).map(c=>X[i][c]));return r[0][0]*r[1][1]-r[0][1]*r[1][0]};
+ el.innerHTML=`<div class="row">${G(X,'gx')}</div><div class="eq"></div>`;
+ const eq=el.querySelector('.eq');
+ ctl(el,3,s=>{
+  el.querySelectorAll('.c').forEach(c=>c.className='c');
+  if(!s){eq.textContent='Ekspansi sepanjang baris 1: tiap elemen dikali kofaktornya, lalu dijumlah.';return}
+  const j=s-1;
+  el.querySelectorAll('.c').forEach(c=>{const r=+c.dataset.i,k=+c.dataset.j;c.className='c '+(r==0&&k==j?'h':r==0||k==j?'d':'h2')});
+  let tot=0,L=[];
+  for(let q=0;q<s;q++){const m=mn(q),sg=q%2?-1:1,t=X[0][q]*sg*m;tot+=t;L.push(`<i>a</i><sub>1${q+1}</sub> = ${F(X[0][q])}, minor = ${F(m)}, tanda ${sg>0?'+':'−'}, suku = ${F(t)}`)}
+  eq.innerHTML=L.join('<br>')+(s==3?`<br><b>det = jumlah suku = ${F(tot)}</b>`:'');
+ });
+}
+function aSeq(el){
+ const S=el.dataset.st.split('|').map(P),L=el.dataset.op.split('|');
+ el.innerHTML='<div class="row"></div><div class="eq"></div>';
+ const row=el.firstChild,eq=el.querySelector('.eq');
+ ctl(el,S.length-1,s=>{
+  row.innerHTML=G(S[s],'gx');
+  if(s)S[s].forEach((r,i)=>r.forEach((v,j)=>{if(v!==S[s-1][i][j])Q(el,'.gx',i,j).className='c h'}));
+  eq.innerHTML=L[s];
+ });
+}
+function initAnim(){document.querySelectorAll('.anim').forEach(el=>({mul:aMul,sar:aSar,idx:aIdx,inv:aInv,kof:aKof,seq:aSeq}[el.dataset.t](el)))}
 const A=[
 {id:"himpunan",t:"Himpunan",title:"Himpunan dan operasinya",s:"Gabungan, irisan, selisih, dan komplemen.",b:`
 <p>Himpunan adalah kumpulan objek yang terdefinisi jelas. Objeknya disebut anggota (elemen).</p>
@@ -125,6 +233,9 @@ const A=[
 <h3>Bentuk umum matriks <i>m</i>×<i>n</i></h3>
 <div class="m">U = ${M('<i>u</i><sub>11</sub> <i>u</i><sub>12</sub> ⋯ <i>u</i><sub>1<i>n</i></sub>;<i>u</i><sub>21</sub> <i>u</i><sub>22</sub> ⋯ <i>u</i><sub>2<i>n</i></sub>;⋮ ⋮ ⋱ ⋮;<i>u</i><sub><i>m</i>1</sub> <i>u</i><sub><i>m</i>2</sub> ⋯ <i>u</i><sub><i>mn</i></sub>')}</div>
 <p>Dengan <i>i</i> = 1, 2, …, <i>m</i> dan <i>j</i> = 1, 2, …, <i>n</i>. Banyak elemen seluruhnya adalah <i>m</i> × <i>n</i>.</p>
+<h3>Coba sendiri: membaca elemen</h3>
+<p>Pilih nilai <i>i</i> dan <i>j</i> untuk melihat baris, kolom, dan elemen yang ditunjuk.</p>
+<div class="anim" data-t="idx" data-m="2 5 -1;0 3 7"></div>
 <div class="ex"><b>Contoh 1.</b> Pada <i>U</i> = ${M('2 5 −1;0 3 7')}, tentukan <i>u</i><sub>12</sub>, <i>u</i><sub>23</sub>, dan letak elemen 3.
 <details><summary>Lihat pembahasan</summary><p><i>u</i><sub>12</sub> adalah baris 1 kolom 2, yaitu 5. <i>u</i><sub>23</sub> adalah baris 2 kolom 3, yaitu 7. Elemen 3 ada di baris 2 kolom 2, jadi <i>u</i><sub>22</sub> = 3.</p></details></div>
 <h3>Posisi khusus elemen pada matriks persegi</h3>
@@ -142,13 +253,54 @@ const A=[
 <p>Dua matriks sama jika ordonya sama dan semua elemen yang seletak sama. Dari ${M('x 2;3 y')} = ${M('5 2;3 7')} diperoleh <i>x</i> = 5 dan <i>y</i> = 7.</p>
 <div class="ex"><b>Contoh.</b> Jika ${M('2a b;c 4')} = ${M('6 −1;0 d')}, tentukan <i>a</i> + <i>b</i> + <i>c</i> + <i>d</i>.
 <details><summary>Lihat pembahasan</summary><p>2<i>a</i> = 6 sehingga <i>a</i> = 3. Lalu <i>b</i> = −1, <i>c</i> = 0, <i>d</i> = 4. Jumlahnya 3 − 1 + 0 + 4 = 6.</p></details></div>`},
-{id:"matriks-jenis",t:"Matriks",title:"Jenis-jenis matriks",s:"Matriks baris, kolom, persegi, nol, diagonal, skalar, identitas, segitiga, simetris.",b:`
+{id:"matriks-jenis",t:"Matriks",title:"Jenis matriks berdasarkan ordo",s:"Matriks baris, kolom, persegi, serta diagonal utama dan jejak.",b:`
 <h3>Berdasarkan ordo</h3>
 <p><b>Matriks baris</b> hanya punya satu baris (1×<i>n</i>), contoh ${M('2 5 −1')}. <b>Matriks kolom</b> hanya punya satu kolom (<i>m</i>×1), contoh ${M('3;0;4')}. <b>Matriks persegi</b> berordo <i>n</i>×<i>n</i>; elemen <i>a</i><sub>11</sub>, <i>a</i><sub>22</sub>, … membentuk diagonal utama.</p>
-<h3>Berdasarkan elemen-elemennya</h3>
-<p><b>Persegi</b>: banyak baris = banyak kolom. <b>Diagonal</b>: elemen di luar diagonal utama nol. <b>Identitas</b> <i>I</i>: diagonal 1, lainnya 0. <b>Nol</b> <i>O</i>: semua elemen nol. <b>Segitiga atas/bawah</b>: elemen di bawah/atas diagonal nol. <b>Simetris</b>: <i>A</i> = <i>A</i><sup>T</sup>.</p>
-<div class="m">I₂ = ${M('1 0;0 1')} &nbsp; D = ${M('3 0;0 −2')}</div>
-<p><b>Matriks skalar</b> adalah matriks diagonal dengan elemen diagonal yang sama, misalnya ${M('4 0;0 4')}. <b>Matriks antisimetris</b> memenuhi <i>A</i><sup>T</sup> = −<i>A</i>, sehingga diagonalnya nol, misalnya ${M('0 2;−2 0')}.</p>
+<h3>Diagonal utama dan jejak pada matriks persegi</h3>
+<div class="m">${M('1 2 3;4 5 6;7 8 9')}</div>
+<p>Diagonal utama berisi 1, 5, 9 (elemen dengan <i>i</i> = <i>j</i>). Diagonal samping berisi 3, 5, 7. Jumlah elemen diagonal utama disebut jejak (trace): tr(<i>A</i>) = 1 + 5 + 9 = 15.</p>
+<div class="ex"><b>Contoh.</b> Sebutkan ordo dan jenis matriks ${M('2 5 -1')}, ${M('3;0;4')}, dan ${M('1 2;3 4')}.
+<details><summary>Lihat pembahasan</summary><p>Matriks pertama berordo 1×3, yaitu matriks baris. Matriks kedua berordo 3×1, yaitu matriks kolom. Matriks ketiga berordo 2×2, yaitu matriks persegi.</p></details></div>`},
+{id:"matriks-khusus",t:"Matriks",title:"Matriks khusus: nol, diagonal, segitiga, simetris",s:"Matriks nol, diagonal, skalar, identitas, segitiga atas dan bawah, simetris, antisimetris.",b:`
+<p>Matriks khusus dikenali dari pola elemen-elemennya. Ringkasannya:</p>
+<table><tr><th>Jenis</th><th>Syarat elemen</th></tr>
+<tr><td>Nol</td><td>semua <i>u</i><sub><i>ij</i></sub> = 0</td></tr>
+<tr><td>Diagonal</td><td><i>u</i><sub><i>ij</i></sub> = 0 untuk <i>i</i> ≠ <i>j</i></td></tr>
+<tr><td>Skalar</td><td>diagonal, dengan <i>u</i><sub><i>ii</i></sub> = <i>k</i> semua sama</td></tr>
+<tr><td>Identitas</td><td>skalar dengan <i>k</i> = 1</td></tr>
+<tr><td>Segitiga atas</td><td><i>u</i><sub><i>ij</i></sub> = 0 untuk <i>i</i> &gt; <i>j</i></td></tr>
+<tr><td>Segitiga bawah</td><td><i>u</i><sub><i>ij</i></sub> = 0 untuk <i>i</i> &lt; <i>j</i></td></tr>
+<tr><td>Simetris</td><td><i>u</i><sub><i>ij</i></sub> = <i>u</i><sub><i>ji</i></sub></td></tr>
+<tr><td>Antisimetris</td><td><i>u</i><sub><i>ij</i></sub> = −<i>u</i><sub><i>ji</i></sub></td></tr></table>
+<h3>Matriks nol</h3>
+<p>Semua elemennya nol, dengan ordo apa pun. Ditulis <i>O</i>.</p>
+<div class="m">O<sub>2×3</sub> = ${M('0 0 0;0 0 0')}</div>
+<p>Perannya seperti bilangan 0: <i>A</i> + <i>O</i> = <i>A</i>, <i>A</i> − <i>A</i> = <i>O</i>, dan <i>AO</i> = <i>O</i>.</p>
+<h3>Matriks diagonal</h3>
+<p>Matriks persegi yang semua elemen di luar diagonal utama bernilai nol. Elemen diagonalnya boleh berapa pun, termasuk nol.</p>
+<div class="m">D = ${M('3 0 0;0 −2 0;0 0 5')}</div>
+<p>Determinannya adalah hasil kali elemen diagonal: 3·(−2)·5 = −30. Pangkatnya mudah: <i>D</i><sup><i>n</i></sup> diperoleh dengan memangkatkan tiap elemen diagonal.</p>
+<h3>Matriks skalar</h3>
+<p>Matriks diagonal yang semua elemen diagonalnya sama, yaitu <i>k</i>.</p>
+<div class="m">${M('4 0 0;0 4 0;0 0 4')} = 4 ${M('1 0 0;0 1 0;0 0 1')}</div>
+<h3>Matriks identitas</h3>
+<p>Matriks skalar dengan <i>k</i> = 1, ditulis <i>I</i> atau <i>I</i><sub><i>n</i></sub>. Ia berperan seperti bilangan 1 pada perkalian: <i>AI</i> = <i>IA</i> = <i>A</i>.</p>
+<div class="m">I<sub>2</sub> = ${M('1 0;0 1')} &nbsp; I<sub>3</sub> = ${M('1 0 0;0 1 0;0 0 1')}</div>
+<h3>Matriks segitiga atas</h3>
+<p>Matriks persegi dengan semua elemen di bawah diagonal utama bernilai nol.</p>
+<div class="m">${M('2 1 3;0 4 5;0 0 6')}</div>
+<h3>Matriks segitiga bawah</h3>
+<p>Matriks persegi dengan semua elemen di atas diagonal utama bernilai nol.</p>
+<div class="m">${M('2 0 0;1 4 0;3 5 6')}</div>
+<p>Untuk kedua jenis segitiga, determinan sama dengan hasil kali elemen diagonal: 2·4·6 = 48. Transpos matriks segitiga atas adalah matriks segitiga bawah, dan sebaliknya.</p>
+<h3>Matriks simetris</h3>
+<p>Memenuhi <i>A</i><sup>T</sup> = <i>A</i>, artinya elemen yang letaknya bercermin terhadap diagonal utama sama.</p>
+<div class="m">${M('1 7 3;7 4 −5;3 −5 6')}</div>
+<h3>Matriks antisimetris</h3>
+<p>Memenuhi <i>A</i><sup>T</sup> = −<i>A</i>. Elemen yang bercermin saling berlawanan tanda, dan diagonalnya pasti nol karena <i>u</i><sub><i>ii</i></sub> = −<i>u</i><sub><i>ii</i></sub>.</p>
+<div class="m">${M('0 2 −3;−2 0 4;3 −4 0')}</div>
+<div class="ex"><b>Contoh 1.</b> Tentukan jenis matriks ${M('5 0 0;0 5 0;0 0 5')} dan hitung determinan ${M('2 1 3;0 4 5;0 0 6')}.
+<details><summary>Lihat pembahasan</summary><p>Matriks pertama adalah matriks skalar dengan <i>k</i> = 5, yaitu 5<i>I</i><sub>3</sub>. Matriks kedua segitiga atas, jadi determinannya 2·4·6 = 48.</p></details></div>
 <div class="ex"><b>Contoh.</b> Tentukan <i>x</i> agar ${M('1 x;4 3')} simetris.
 <details><summary>Lihat pembahasan</summary><p>Matriks simetris memenuhi <i>a</i><sub>12</sub> = <i>a</i><sub>21</sub>, jadi <i>x</i> = 4.</p></details></div>`},
 {id:"matriks-operasi",t:"Matriks",title:"Operasi pada matriks",s:"Penjumlahan, pengurangan, perkalian skalar, dan perkalian matriks.",b:`
@@ -157,6 +309,8 @@ const A=[
 <div class="m">3 ${M('1 −2;0 4')} = ${M('3 −6;0 12')}</div>
 <p><b>Penjumlahan dan pengurangan</b> hanya bisa untuk ordo yang sama, dilakukan elemen demi elemen. <b>Perkalian skalar</b> <i>kA</i> mengalikan setiap elemen dengan <i>k</i>.</p>
 <p><b>Perkalian matriks</b> <i>AB</i> hanya terdefinisi jika banyak kolom <i>A</i> sama dengan banyak baris <i>B</i>. Ordo (<i>m</i>×<i>n</i>)(<i>n</i>×<i>p</i>) menghasilkan <i>m</i>×<i>p</i>. Elemen <i>c</i><sub><i>ij</i></sub> adalah jumlah perkalian baris ke-<i>i</i> dari <i>A</i> dengan kolom ke-<i>j</i> dari <i>B</i>.</p>
+<h3>Animasi: alur perkalian baris × kolom</h3>
+<div class="anim" data-t="mul" data-a="1 2;3 4" data-b="0 1;5 2"></div>
 <div class="ex"><b>Contoh.</b> Jika <i>A</i> = ${M('1 2;3 4')} dan <i>B</i> = ${M('0 1;5 2')}, hitung <i>AB</i> dan <i>BA</i>.
 <details><summary>Lihat pembahasan</summary><p><i>AB</i>: baris 1 × kolom 1 = 1·0 + 2·5 = 10; baris 1 × kolom 2 = 1·1 + 2·2 = 5; baris 2 × kolom 1 = 3·0 + 4·5 = 20; baris 2 × kolom 2 = 3·1 + 4·2 = 11. Jadi <i>AB</i> = ${M('10 5;20 11')}.</p><p><i>BA</i> = ${M('3 4;11 18')}. Terlihat <i>AB</i> ≠ <i>BA</i>.</p></details></div>
 <div class="ex"><b>Contoh.</b> Jika <i>A</i> berordo 2×3 dan <i>B</i> berordo 3×4, tentukan ordo <i>AB</i> dan <i>BA</i>.
@@ -180,6 +334,11 @@ const A=[
 <p><b>Ordo 3×3 dengan aturan Sarrus.</b> Tulis ulang dua kolom pertama di sebelah kanan. Jumlahkan hasil kali tiga diagonal ke kanan-bawah, lalu kurangi jumlah hasil kali tiga diagonal ke kiri-bawah. Cara ini hanya berlaku untuk 3×3. Untuk ordo lebih besar, gunakan ekspansi kofaktor:</p>
 <div class="m">det A = a<sub>i1</sub>C<sub>i1</sub> + a<sub>i2</sub>C<sub>i2</sub> + … + a<sub>in</sub>C<sub>in</sub>, &nbsp; C<sub>ij</sub> = (−1)<sup>i+j</sup> M<sub>ij</sub></div>
 <p>Di sini <i>M</i><sub><i>ij</i></sub> (minor) adalah determinan setelah baris <i>i</i> dan kolom <i>j</i> dihapus, dan <i>C</i><sub><i>ij</i></sub> disebut kofaktor.</p>
+<h3>Animasi: aturan Sarrus</h3>
+<div class="anim" data-t="sar" data-m="2 1 3;0 -1 4;1 2 0"></div>
+<h3>Animasi: ekspansi kofaktor baris 1</h3>
+<p>Sel redup adalah baris dan kolom yang dicoret, sel oranye membentuk minor.</p>
+<div class="anim" data-t="kof" data-m="2 1 3;0 -1 4;1 2 0"></div>
 <div class="ex"><b>Contoh.</b> Hitung det <i>A</i> untuk <i>A</i> = ${M('2 1 3;0 −1 4;1 2 0')}.
 <details><summary>Lihat pembahasan</summary><p>Ekspansi baris 1: det = 2·(−1·0 − 4·2) − 1·(0·0 − 4·1) + 3·(0·2 − (−1)·1) = 2(−8) − 1(−4) + 3(1) = −16 + 4 + 3 = −9. Sarrus memberi hasil sama: (0 + 4 + 0) − (−3 + 16 + 0) = 4 − 13 = −9.</p></details></div>
 <div class="ex"><b>Contoh.</b> Hitung det ${M('4 3;2 5')}.
@@ -194,6 +353,8 @@ const A=[
 <p>Matriks persegi <i>A</i> punya invers <i>A</i><sup>−1</sup> jika <i>AA</i><sup>−1</sup> = <i>A</i><sup>−1</sup><i>A</i> = <i>I</i>. Syaratnya det <i>A</i> ≠ 0 (matriks nonsingular). Jika det <i>A</i> = 0, matriks singular dan tidak punya invers.</p>
 <div class="m">Ordo 2×2: ${M('a b;c d')}⁻¹ = (1/(ad − bc)) ${M('d −b;−c a')}</div>
 <p>Untuk ordo lebih besar, pakai adjoin: <i>A</i><sup>−1</sup> = (1/det <i>A</i>) · adj(<i>A</i>), dengan adj(<i>A</i>) adalah transpos dari matriks kofaktor. Alternatif lain adalah operasi baris elementer pada [<i>A</i> | <i>I</i>] sampai kiri menjadi <i>I</i>.</p>
+<h3>Animasi: membentuk invers 2×2</h3>
+<div class="anim" data-t="inv" data-m="4 7;2 6"></div>
 <div class="ex"><b>Contoh.</b> Tentukan invers dari <i>A</i> = ${M('3 1;5 2')}.
 <details><summary>Lihat pembahasan</summary><p>det = 3·2 − 1·5 = 1 ≠ 0, jadi invers ada. <i>A</i><sup>−1</sup> = (1/1) ${M('2 −1;−5 3')}. Cek: <i>A</i><sup>−1</sup><i>A</i> memberi baris 1: (2·3 − 1·5, 2·1 − 1·2) = (1, 0); baris 2: (−5·3 + 3·5, −5·1 + 3·2) = (0, 1). Hasilnya <i>I</i>.</p></details></div>
 <div class="ex"><b>Contoh.</b> Apakah ${M('2 4;1 2')} punya invers?
@@ -206,10 +367,74 @@ const A=[
 {id:"matriks-spl",t:"Matriks",title:"Sistem persamaan linear dengan matriks",s:"Bentuk AX = B, solusi dengan invers, dan aturan Cramer.",b:`
 <h3>Bentuk AX = B dan penyelesaiannya</h3>
 <p>Sistem 2<i>x</i> + <i>y</i> = 5 dan <i>x</i> + 3<i>y</i> = 10 ditulis <i>AX</i> = <i>B</i>, dengan <i>A</i> = ${M('2 1;1 3')}, <i>X</i> = ${M('x;y')}, <i>B</i> = ${M('5;10')}. Jika <i>A</i> punya invers, maka <i>X</i> = <i>A</i><sup>−1</sup><i>B</i>.</p>
+<h3>Animasi: alur <i>X</i> = <i>A</i><sup>−1</sup><i>B</i></h3>
+<p>Untuk <i>A</i> = ${M('2 1;1 3')} dan <i>B</i> = ${M('5;10')}, kita pakai (1/5) ${M('3 −1;−1 2')}. Animasi di bawah mengalikan ${M('3 −1;−1 2')} dengan <i>B</i> dulu; hasilnya dibagi 5 setelahnya.</p>
+<div class="anim" data-t="mul" data-a="3 -1;-1 2" data-b="5;10"></div>
+<p>Hasil ${M('5;15')} dibagi det <i>A</i> = 5 memberi <i>x</i> = 1 dan <i>y</i> = 3.</p>
 <div class="ex"><b>Contoh.</b> Selesaikan sistem di atas.
 <details><summary>Lihat pembahasan</summary><p>det <i>A</i> = 2·3 − 1·1 = 5. <i>A</i><sup>−1</sup> = (1/5) ${M('3 −1;−1 2')}. Maka <i>X</i> = (1/5) ${M('3 −1;−1 2')} ${M('5;10')} = (1/5) ${M('5;15')} = ${M('1;3')}. Jadi <i>x</i> = 1 dan <i>y</i> = 3. Cek: 2(1) + 3 = 5 dan 1 + 3(3) = 10.</p><p><b>Aturan Cramer:</b> <i>x</i> = det <i>A</i><sub><i>x</i></sub> / det <i>A</i>, dengan <i>A</i><sub><i>x</i></sub> adalah <i>A</i> yang kolom <i>x</i>-nya diganti <i>B</i>. Di sini <i>x</i> = (5·3 − 1·10)/5 = 1.</p></details></div>
 <h3>Ringkasan</h3>
 <p>Urutan belajar yang disarankan: definisi dan jenis, operasi dan sifatnya, transpos, determinan, lalu invers dan penerapannya. Sifat urutan terbalik muncul di transpos dan invers: (<i>AB</i>)<sup>T</sup> = <i>B</i><sup>T</sup><i>A</i><sup>T</sup> dan (<i>AB</i>)<sup>−1</sup> = <i>B</i><sup>−1</sup><i>A</i><sup>−1</sup>.</p>`},
+{id:"matriks-invers3",t:"Matriks",title:"Invers matriks 3×3 dengan adjoin",s:"Kofaktor, adjoin, dan rumus A⁻¹ = adj(A)/det(A) untuk ordo 3×3.",b:`
+<p>Untuk ordo 3×3 rumus pintas 2×2 tidak berlaku. Gunakan kofaktor dan adjoin.</p>
+<h3>Langkah</h3>
+<p>(1) Hitung det <i>A</i>; jika 0, berhenti karena tidak ada invers. (2) Hitung sembilan kofaktor <i>C</i><sub><i>ij</i></sub> = (−1)<sup><i>i</i>+<i>j</i></sup><i>M</i><sub><i>ij</i></sub>. (3) Susun matriks kofaktor. (4) Transposkan untuk mendapat adj(<i>A</i>). (5) <i>A</i><sup>−1</sup> = adj(<i>A</i>) / det <i>A</i>.</p>
+<div class="ex"><b>Contoh.</b> Tentukan invers <i>A</i> = ${M('1 2 3;0 1 4;5 6 0')}.
+<details open><summary>Pembahasan</summary>
+<p><b>Kofaktor:</b> <i>C</i><sub>11</sub> = +(1·0 − 4·6) = −24; <i>C</i><sub>12</sub> = −(0·0 − 4·5) = 20; <i>C</i><sub>13</sub> = +(0·6 − 1·5) = −5; <i>C</i><sub>21</sub> = −(2·0 − 3·6) = 18; <i>C</i><sub>22</sub> = +(1·0 − 3·5) = −15; <i>C</i><sub>23</sub> = −(1·6 − 2·5) = 4; <i>C</i><sub>31</sub> = +(2·4 − 3·1) = 5; <i>C</i><sub>32</sub> = −(1·4 − 3·0) = −4; <i>C</i><sub>33</sub> = +(1·1 − 2·0) = 1.</p>
+<p><b>Determinan</b> (ekspansi baris 1): 1(−24) + 2(20) + 3(−5) = 1. Tidak nol, jadi invers ada.</p>
+<p><b>Matriks kofaktor</b> = ${M('−24 20 −5;18 −15 4;5 −4 1')}. <b>Adjoin</b> (transpos) = ${M('−24 18 5;20 −15 −4;−5 4 1')}.</p>
+<p>Karena det = 1, <i>A</i><sup>−1</sup> = ${M('−24 18 5;20 −15 −4;−5 4 1')}. Cek baris 1 <i>A</i> × kolom 1, 2, 3 invers: −24+40−15 = 1, 18−30+12 = 0, 5−8+3 = 0. Cocok dengan baris 1 matriks identitas.</p></details></div>
+<p>Cara kedua adalah operasi baris pada [<i>A</i> | <i>I</i>] sampai kiri menjadi <i>I</i>; teknik itu dibahas di halaman Eliminasi Gauss-Jordan.</p>`},
+{id:"matriks-obe",t:"Matriks",title:"Operasi baris elementer dan bentuk eselon",s:"Tiga jenis OBE, matriks eselon baris, dan eselon baris tereduksi.",b:`
+<h3>Tiga operasi baris elementer (OBE)</h3>
+<div class="def">1. Tukar dua baris: <i>B</i><sub><i>i</i></sub> ↔ <i>B</i><sub><i>j</i></sub>.<br>2. Kalikan satu baris dengan <i>k</i> ≠ 0: <i>kB</i><sub><i>i</i></sub>.<br>3. Tambahkan kelipatan satu baris ke baris lain: <i>B</i><sub><i>i</i></sub> + <i>kB</i><sub><i>j</i></sub>.</div>
+<h3>Bentuk eselon</h3>
+<p><b>Eselon baris:</b> baris nol berada paling bawah; elemen tak nol pertama tiap baris (pivot) bernilai 1 dan letaknya makin ke kanan di baris berikutnya; elemen di bawah pivot nol. <b>Eselon baris tereduksi:</b> sama, ditambah pivot menjadi satu-satunya elemen tak nol di kolomnya.</p>
+<div class="m">Eselon: ${M('1 2 3;0 1 4;0 0 1')} &nbsp; Tereduksi: ${M('1 0 0;0 1 0;0 0 1')}</div>
+<h3>Animasi: mereduksi matriks</h3>
+<p>Sel yang berubah menyala pada tiap langkah.</p>
+<div class="anim" data-t="seq" data-st="2 4;1 3|1 3;2 4|1 3;0 -2|1 3;0 1|1 0;0 1" data-op="Matriks awal <i>A</i>.|<i>B</i>₁ ↔ <i>B</i>₂ agar pivot pertama bernilai 1.|<i>B</i>₂ − 2<i>B</i>₁ untuk menolkan elemen di bawah pivot.|<i>B</i>₂ × (−1/2) agar pivot kedua bernilai 1.|<i>B</i>₁ − 3<i>B</i>₂ menolkan elemen di atas pivot. Hasilnya matriks identitas."></div>
+<p>Jika matriks persegi dapat direduksi menjadi <i>I</i>, ia punya invers; jika muncul baris nol, ia singular.</p>`},
+{id:"matriks-gauss",t:"Matriks",title:"Eliminasi Gauss dan Gauss-Jordan",s:"Menyelesaikan SPL 3 variabel dengan matriks augmented dan OBE.",b:`
+<p>Tulis SPL sebagai matriks augmented [<i>A</i> | <i>B</i>]. <b>Gauss</b> berhenti di bentuk eselon lalu memakai substitusi mundur. <b>Gauss-Jordan</b> lanjut sampai eselon tereduksi sehingga jawabannya terbaca langsung.</p>
+<div class="ex"><b>Contoh.</b> Selesaikan <i>x</i> + <i>y</i> + <i>z</i> = 6; 2<i>x</i> − <i>y</i> + <i>z</i> = 3; <i>x</i> + 2<i>y</i> − <i>z</i> = 2. Kolom keempat adalah konstanta di ruas kanan.</div>
+<div class="anim" data-t="seq" data-st="1 1 1 6;2 -1 1 3;1 2 -1 2|1 1 1 6;0 -3 -1 -9;0 1 -2 -4|1 1 1 6;0 1 -2 -4;0 -3 -1 -9|1 1 1 6;0 1 -2 -4;0 0 -7 -21|1 1 1 6;0 1 -2 -4;0 0 1 3|1 1 1 6;0 1 0 2;0 0 1 3|1 1 0 3;0 1 0 2;0 0 1 3|1 0 0 1;0 1 0 2;0 0 1 3" data-op="Matriks augmented.|<i>B</i>₂ − 2<i>B</i>₁ dan <i>B</i>₃ − <i>B</i>₁ menolkan kolom 1 di bawah pivot.|<i>B</i>₂ ↔ <i>B</i>₃ agar pivot kedua bernilai 1.|<i>B</i>₃ + 3<i>B</i>₂ menolkan kolom 2 di bawah pivot.|<i>B</i>₃ × (−1/7). Sampai sini sudah eselon (metode Gauss): substitusi mundur <i>z</i> = 3, lalu <i>y</i> = −4 + 2·3 = 2, lalu <i>x</i> = 6 − 2 − 3 = 1.|Gauss-Jordan: <i>B</i>₂ + 2<i>B</i>₃ menolkan kolom 3 di atas pivot.|<i>B</i>₁ − <i>B</i>₃.|<i>B</i>₁ − <i>B</i>₂. Terbaca <i>x</i> = 1, <i>y</i> = 2, <i>z</i> = 3."></div>
+<h3>Invers lewat Gauss-Jordan</h3>
+<p>Bentuk [<i>A</i> | <i>I</i>], lakukan OBE sampai bagian kiri menjadi <i>I</i>. Bagian kanan otomatis menjadi <i>A</i><sup>−1</sup>. Jika di sebelah kiri muncul baris nol, <i>A</i> tidak punya invers.</p>`},
+{id:"matriks-rank",t:"Matriks",title:"Rank matriks dan banyaknya solusi SPL",s:"Rank lewat OBE, dan hubungannya dengan solusi tunggal, tak hingga, atau tidak ada.",b:`
+<div class="def">Rank matriks adalah banyak baris tak nol pada bentuk eselon barisnya. Selalu berlaku rank <i>A</i> ≤ min(<i>m</i>, <i>n</i>).</div>
+<h3>Animasi: mencari rank</h3>
+<div class="anim" data-t="seq" data-st="1 2 3;2 4 6;1 0 1|1 2 3;0 0 0;1 0 1|1 2 3;0 0 0;0 -2 -2|1 2 3;0 -2 -2;0 0 0" data-op="Matriks awal.|<i>B</i>₂ − 2<i>B</i>₁ memberi baris nol.|<i>B</i>₃ − <i>B</i>₁.|<i>B</i>₂ ↔ <i>B</i>₃ agar baris nol di bawah. Ada 2 baris tak nol, jadi rank = 2."></div>
+<h3>Kaitan dengan SPL</h3>
+<p>Untuk sistem <i>AX</i> = <i>B</i> dengan <i>n</i> variabel: jika rank <i>A</i> = rank [<i>A</i>|<i>B</i>] = <i>n</i>, solusi tunggal. Jika rank <i>A</i> = rank [<i>A</i>|<i>B</i>] &lt; <i>n</i>, solusi tak hingga. Jika rank <i>A</i> &lt; rank [<i>A</i>|<i>B</i>], tidak ada solusi. Untuk matriks persegi, rank = <i>n</i> setara dengan det ≠ 0.</p>
+<div class="ex"><b>Contoh.</b> Tentukan banyak solusi <i>x</i> + <i>y</i> = 2 dengan 2<i>x</i> + 2<i>y</i> = 5, dan <i>x</i> + <i>y</i> = 2 dengan 2<i>x</i> + 2<i>y</i> = 4.
+<details><summary>Lihat pembahasan</summary><p>Sistem pertama: [1 1 | 2; 2 2 | 5] menjadi [1 1 | 2; 0 0 | 1] setelah <i>B</i>₂ − 2<i>B</i>₁. Baris 0 = 1 mustahil, jadi tidak ada solusi (rank <i>A</i> = 1, rank [<i>A</i>|<i>B</i>] = 2). Sistem kedua menjadi [1 1 | 2; 0 0 | 0], rank keduanya 1 &lt; 2 variabel, jadi solusi tak hingga: <i>x</i> = 2 − <i>t</i>, <i>y</i> = <i>t</i>.</p></details></div>`},
+{id:"matriks-cramer3",t:"Matriks",title:"Aturan Cramer untuk 3 variabel",s:"Menyelesaikan SPL 3×3 dengan determinan.",b:`
+<p>Jika det <i>A</i> ≠ 0, maka <i>x</i> = <i>D</i><sub><i>x</i></sub>/<i>D</i>, <i>y</i> = <i>D</i><sub><i>y</i></sub>/<i>D</i>, <i>z</i> = <i>D</i><sub><i>z</i></sub>/<i>D</i>. Di sini <i>D</i> = det <i>A</i>, dan <i>D</i><sub><i>x</i></sub> adalah determinan <i>A</i> dengan kolom <i>x</i> diganti kolom konstanta (begitu pula <i>y</i> dan <i>z</i>).</p>
+<div class="ex"><b>Contoh.</b> Selesaikan sistem yang sama dengan halaman Gauss: <i>A</i> = ${M('1 1 1;2 −1 1;1 2 −1')}, konstanta (6, 3, 2).
+<details open><summary>Pembahasan</summary><p><i>D</i> = 1(1 − 2) − 1(−2 − 1) + 1(4 + 1) = −1 + 3 + 5 = 7.</p><p><i>D</i><sub><i>x</i></sub> = det ${M('6 1 1;3 −1 1;2 2 −1')} = 6(1 − 2) − 1(−3 − 2) + 1(6 + 2) = −6 + 5 + 8 = 7, jadi <i>x</i> = 1.</p><p><i>D</i><sub><i>y</i></sub> = det ${M('1 6 1;2 3 1;1 2 −1')} = 1(−3 − 2) − 6(−2 − 1) + 1(4 − 3) = −5 + 18 + 1 = 14, jadi <i>y</i> = 2.</p><p><i>D</i><sub><i>z</i></sub> = det ${M('1 1 6;2 −1 3;1 2 2')} = 1(−2 − 6) − 1(4 − 3) + 6(4 + 1) = −8 − 1 + 30 = 21, jadi <i>z</i> = 3.</p></details></div>
+<p>Cramer praktis untuk 2–3 variabel. Untuk sistem lebih besar, Gauss-Jordan jauh lebih efisien.</p>`},
+{id:"matriks-pangkat",t:"Matriks",title:"Pangkat matriks dan jenis lain",s:"Pangkat A², matriks idempoten, nilpoten, involutif, dan ortogonal.",b:`
+<h3>Pangkat matriks persegi</h3>
+<p><i>A</i><sup>2</sup> = <i>AA</i>, <i>A</i><sup>3</sup> = <i>AAA</i>, dan <i>A</i><sup>0</sup> = <i>I</i>. Karena perkalian tidak komutatif, (<i>A</i> + <i>B</i>)² = <i>A</i>² + <i>AB</i> + <i>BA</i> + <i>B</i>², bukan <i>A</i>² + 2<i>AB</i> + <i>B</i>².</p>
+<div class="ex"><b>Contoh.</b> Hitung <i>A</i><sup><i>n</i></sup> untuk <i>A</i> = ${M('1 1;0 1')}.
+<details><summary>Lihat pembahasan</summary><p><i>A</i>² = ${M('1 2;0 1')}, <i>A</i>³ = ${M('1 3;0 1')}. Polanya <i>A</i><sup><i>n</i></sup> = ${M('1 n;0 1')}.</p></details></div>
+<h3>Jenis berdasarkan pangkat</h3>
+<table><tr><th>Jenis</th><th>Syarat</th><th>Contoh</th></tr>
+<tr><td>Idempoten</td><td><i>A</i>² = <i>A</i></td><td>${M('1 0;0 0')}</td></tr>
+<tr><td>Nilpoten</td><td><i>A</i><sup><i>k</i></sup> = <i>O</i></td><td>${M('0 1;0 0')} (<i>A</i>² = <i>O</i>)</td></tr>
+<tr><td>Involutif</td><td><i>A</i>² = <i>I</i></td><td>${M('0 1;1 0')}</td></tr>
+<tr><td>Ortogonal</td><td><i>A</i><sup>T</sup><i>A</i> = <i>I</i></td><td>${M('0 −1;1 0')}</td></tr></table>
+<p>Pada matriks ortogonal, <i>A</i><sup>−1</sup> = <i>A</i><sup>T</sup>, sehingga invers dapat ditulis tanpa hitungan. Matriks ortogonal contoh di atas memutar bidang 90°.</p>`},
+{id:"matriks-latihan",t:"Matriks",title:"Latihan soal matriks",s:"Enam soal campuran dengan kunci jawaban.",b:`
+<p>Coba kerjakan sendiri dulu, lalu buka kuncinya.</p>
+<div class="ex"><b>1.</b> Tentukan <i>x</i> dan <i>y</i> jika ${M('x+y 2;3 x−y')} = ${M('5 2;3 1')}.<details><summary>Kunci</summary><p><i>x</i> + <i>y</i> = 5 dan <i>x</i> − <i>y</i> = 1, jadi <i>x</i> = 3, <i>y</i> = 2.</p></details></div>
+<div class="ex"><b>2.</b> Hitung 2<i>A</i> − <i>B</i> jika <i>A</i> = ${M('1 3;0 2')}, <i>B</i> = ${M('4 1;1 −1')}.<details><summary>Kunci</summary><p>${M('−2 5;−1 5')}</p></details></div>
+<div class="ex"><b>3.</b> Hitung det ${M('3 −1 2;1 0 4;2 5 −2')}.<details><summary>Kunci</summary><p>3(0 − 20) + 1(−2 − 8) + 2(5 − 0) = −60 − 10 + 10 = −60.</p></details></div>
+<div class="ex"><b>4.</b> Tentukan invers ${M('5 3;3 2')}.<details><summary>Kunci</summary><p>det = 10 − 9 = 1, invers = ${M('2 −3;−3 5')}.</p></details></div>
+<div class="ex"><b>5.</b> Selesaikan 2<i>x</i> + 3<i>y</i> = 7 dan <i>x</i> − <i>y</i> = 1 dengan Cramer.<details><summary>Kunci</summary><p><i>D</i> = −5, <i>D</i><sub><i>x</i></sub> = −10, <i>D</i><sub><i>y</i></sub> = −5, jadi <i>x</i> = 2, <i>y</i> = 1.</p></details></div>
+<div class="ex"><b>6.</b> Tentukan rank ${M('1 2;2 4;3 6')}.<details><summary>Kunci</summary><p>Baris 2 dan 3 adalah kelipatan baris 1; OBE menghasilkan dua baris nol. Rank = 1.</p></details></div>`},
 {id:"limit",t:"Limit",title:"Limit fungsi",s:"Substitusi, faktorisasi, dan bentuk tak tentu 0/0.",b:`
 <p>Limit menggambarkan nilai yang didekati <i>f</i>(<i>x</i>) saat <i>x</i> mendekati suatu titik, bukan nilai di titik itu.</p>
 <div class="m">lim<sub>x→a</sub> f(x) = L</div>
@@ -258,7 +483,7 @@ function fill(){
 function show(id){
  const a=A.find(x=>x.id===id),sib=A.filter(x=>x.t===a.t),i=sib.indexOf(a);
  app.innerHTML=`<article><a class="back" href="#" onclick="topic='${a.t}'">← ${a.t}</a><div style="font:13px var(--sans);color:var(--muted)">Bagian ${i+1} dari ${sib.length}</div><h2>${a.title}</h2>${a.b}<div class="nav">${i>0?`<a href="#${sib[i-1].id}">← ${sib[i-1].title}</a>`:'<span></span>'}${i<sib.length-1?`<a href="#${sib[i+1].id}">${sib[i+1].title} →</a>`:''}</div></article>`;
- scrollTo(0,0);
+ scrollTo(0,0);initAnim();
 }
 function route(){const h=location.hash.slice(1);A.some(a=>a.id===h)?show(h):list()}
 addEventListener('hashchange',route);route();
