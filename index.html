@@ -123,6 +123,16 @@ footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);f
 .tw tr[data-id]{cursor:pointer}
 .mb{display:inline-block;width:70px;height:8px;border-radius:9px;background:var(--soft);overflow:hidden;vertical-align:middle;margin-right:6px}
 .mb i{display:block;height:100%;background:var(--accent)}
+.tpr{display:grid;gap:6px}
+.tr{display:flex;align-items:center;gap:10px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;text-align:left}
+.tr>span:first-child{flex:none;min-width:7.5em}
+.tr b{min-width:3em;text-align:right;font-size:13px}
+.pt{font:600 13px var(--sans)}
+.cfg fieldset{border:1px solid var(--line);border-radius:8px;margin:10px 0;padding:6px 12px 10px;font-family:var(--sans)}
+.cfg legend{font-weight:600;padding:0 6px}
+.cfg .btns{justify-content:flex-start;margin:4px 0 6px}
+.ck{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:15px}
+.ck input{width:18px;height:18px;accent-color:var(--accent)}
 .dtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 </style>
 </head>
@@ -132,9 +142,9 @@ footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);f
 <div class="hero"><div><h1>Matematika dasar untuk tahun pertama kuliah</h1><p>Ringkasan materi, contoh soal, dan pembahasan langkah demi langkah.</p></div>
 <svg viewBox="0 0 150 110" aria-hidden="true"><path d="M10 100H140M20 105V5" stroke="var(--muted)" stroke-width="1.2" fill="none"/><path d="M26 98C50 98 62 6 90 8S124 70 142 40" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="90" cy="8" r="4.5" fill="var(--accent)"/></svg></div>
 </div></header>
-<div class="prog" id="prog" hidden><div class="wrap"><div class="pb"><i></i></div><b>0%</b><small></small></div></div>
+<div class="prog" id="prog" hidden><div class="wrap"><span class="pt"></span><div class="pb"><i></i></div><b>0%</b><small></small></div></div>
 <main class="wrap" id="app"></main>
-<footer><div class="wrap">© 2026 <a href="https://ulim-dev.github.io/Profile.github.io/" target="_blank" rel="noopener noreferrer">ulim.dev</a></div></footer>
+<footer><div class="wrap">© 2026 <a href="https://ulim-dev.github.io/Profile.github.io/" target="_blank" rel="noopener noreferrer">ulim.dev</a> · <a href="#dosen">Masuk dosen</a></div></footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -603,14 +613,16 @@ const app=document.getElementById('app');let topic='Semua',q='';
 const tops=['Semua',...new Set(A.map(a=>a.t))];
 
 /* ===== Firebase + pelacakan mahasiswa ===== */
-// Isi dengan konfigurasi web app Firebase (sama seperti proyek kuis). Kosong = mode lokal saja.
-const FB_CONFIG={apiKey:"",authDomain:"",projectId:"",storageBucket:"",messagingSenderId:"",appId:""};
+// Konfigurasi web app Firebase proyek matdas-f5776. Kosong = mode lokal saja.
+const FB_CONFIG={apiKey:"AIzaSyCySSniZl85NqFN3W9bxLrki1TaNnhaOfw",authDomain:"matdas-f5776.firebaseapp.com",projectId:"matdas-f5776",storageBucket:"matdas-f5776.firebasestorage.app",messagingSenderId:"787877426932",appId:"1:787877426932:web:ed84c225b386f01f1610a1"};
 const COL='matdas_siswa';
-let db=null,ME=null,FB_READY=false,FBP=null,DATA=[],SEL=null,unsub=null,PIN_OK=false;
+let db=null,ME=null,FB_READY=false,FBP=null,DATA=[],SEL=null,unsub=null,PIN_OK=false,HIDDEN=new Set(),rendered=false;
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const QIDS=Object.keys(QUIZ).filter(id=>A.some(a=>a.id===id));
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pct=m=>{if(!m)return 0;const v=A.filter(a=>m.viewed&&m.viewed[a.id]).length,k=QIDS.filter(id=>m.quiz&&m.quiz[id]).length;return Math.round((v+k)/(A.length+QIDS.length)*100)};
+const VA=()=>A.filter(a=>!HIDDEN.has(a.id));
+const chipsT=()=>['Semua',...new Set(VA().map(a=>a.t))];
+const pct=m=>{if(!m)return 0;const V=VA(),Z=V.filter(a=>QUIZ[a.id]),v=V.filter(a=>m.viewed&&m.viewed[a.id]).length,k=Z.filter(a=>m.quiz&&m.quiz[a.id]).length,n=V.length+Z.length;return n?Math.round((v+k)/n*100):0};
 const stt=id=>ME&&ME.viewed[id]?' · ✓ dibuka'+(ME.quiz[id]?` · kuis ${ME.quiz[id].terbaik}/${ME.quiz[id].total}`:''):'';
 async function initFB(){
  if(!FB_CONFIG.projectId||!window.firebase)return;
@@ -645,12 +657,23 @@ function renderMe(){
  if(o)o.onclick=()=>{ME=null;LS.del('matdas_me');renderMe();route()};
  renderProg();
 }
+const TOPS=[...new Set(A.map(a=>a.t))];
+const tp=(m,t)=>{const it=VA().filter(a=>a.t===t),n=it.length+it.filter(a=>QUIZ[a.id]).length,d=it.filter(a=>m&&m.viewed&&m.viewed[a.id]).length+it.filter(a=>QUIZ[a.id]&&m&&m.quiz&&m.quiz[a.id]).length;return n?Math.round(d/n*100):0};
+function curTopic(){const h=location.hash.slice(1),id=h.startsWith('kuis-')?h.slice(5):h,a=A.find(x=>x.id===id);return a?a.t:null}
 function renderProg(){
- const b=document.getElementById('prog');
- if(!ME||location.hash==='#dosen'){b.hidden=true;return}
- const p=pct(ME);b.hidden=false;
- b.querySelector('i').style.width=p+'%';b.querySelector('b').textContent=p+'%';
- b.querySelector('small').textContent=`${Object.keys(ME.viewed).length}/${A.length} materi · ${Object.keys(ME.quiz).length}/${QIDS.length} kuis`;
+ const b=document.getElementById('prog'),t=curTopic();
+ if(!ME||!t){b.hidden=true;return}
+ const it=VA().filter(a=>a.t===t),ks=it.filter(a=>QUIZ[a.id]);
+ if(!it.length){b.hidden=true;return}
+ b.hidden=false;
+ b.querySelector('.pt').textContent=t;
+ b.querySelector('i').style.width=tp(ME,t)+'%';b.querySelector('b').textContent=tp(ME,t)+'%';
+ b.querySelector('small').textContent=`${it.filter(a=>ME.viewed[a.id]).length}/${it.length} bagian · ${ks.filter(a=>ME.quiz[a.id]).length}/${ks.length} kuis`;
+}
+function drawTopics(){
+ const e=document.getElementById('tpr');if(!e)return;
+ e.innerHTML=ME?chipsT().slice(1).map(t=>`<button class="tr" data-t="${esc(t)}"><span>${esc(t)}</span><span class="pb"><i style="width:${tp(ME,t)}%"></i></span><b>${tp(ME,t)}%</b></button>`).join(''):'';
+ e.querySelectorAll('.tr').forEach(b=>b.onclick=()=>{topic=b.dataset.t;draw()});
 }
 function gate(){
  if(document.getElementById('gate'))return;
@@ -667,11 +690,40 @@ function gate(){
  };
  g.querySelector('#gn').focus();
 }
+function listenHidden(){
+ if(!FB_READY)return Promise.resolve();
+ return new Promise(res=>{
+  let f=true;const done=()=>{if(f){f=false;res()}};
+  db.collection('config').doc('materi').onSnapshot(d=>{
+   const arr=d.exists&&Array.isArray(d.data().hidden)?d.data().hidden:[];
+   HIDDEN=new Set(arr);LS.set('matdas_hidden',JSON.stringify(arr));
+   done();if(rendered)applyHidden();
+  },e=>{console.error(e);done()});
+  setTimeout(done,3000);
+ });
+}
+function applyHidden(){
+ const h=location.hash.slice(1);
+ if(h==='dosen'){drawCfg();const dd=document.getElementById('dd');if(dd&&DATA.length)drawDash(dd);return}
+ if(document.getElementById('ls'))return list();
+ const id=h.startsWith('kuis-')?h.slice(5):h;
+ if(HIDDEN.has(id))route();else renderProg();
+}
+function blocked(){
+ app.innerHTML='<article><a class="back" href="#">← Daftar materi</a><h2>Materi belum dibuka</h2><p>Materi ini belum ditampilkan oleh dosen.</p></article>';
+ scrollTo(0,0);renderProg();
+}
 async function boot(){
- ME=loadLocal();renderMe();route();
- FBP=initFB();await FBP;
- if(ME&&FB_READY){await syncRemote();push();renderProg();if(document.getElementById('ls'))fill()}
- if(location.hash==='#dosen')route();
+ ME=loadLocal();renderMe();
+ try{const c=LS.get('matdas_hidden');if(c!==null)HIDDEN=new Set(JSON.parse(c))}catch(e){}
+ const cached=LS.get('matdas_hidden')!==null,wait=!cached&&!!FB_CONFIG.projectId&&location.hash!=='#dosen';
+ FBP=initFB();
+ const hp=FBP.then(listenHidden);
+ if(wait)app.innerHTML='<p class="empty">Memuat…</p>';
+ if(wait)await hp;
+ route();rendered=true;
+ await hp;
+ if(ME&&FB_READY){await syncRemote();push();renderProg();if(document.getElementById('ls')){fill();drawTopics()}}
 }
 
 /* ===== Dasbor dosen (#dosen) ===== */
@@ -696,52 +748,71 @@ async function dosen(){
  };
  dz.querySelector('#pg').onclick=go;dz.querySelector('#pn').onkeydown=e=>{if(e.key==='Enter')go()};
 }
+function drawCfg(msg){
+ const e=document.getElementById('cfg');if(!e)return;
+ e.innerHTML=`<h3>Materi yang tampil di mahasiswa</h3><p style="font:14px var(--sans);color:var(--muted)">Centang = tampil. Perubahan tersimpan otomatis dan langsung berlaku. Sekarang tampil ${VA().length} dari ${A.length} bagian.</p>`
+ +[...new Set(A.map(a=>a.t))].map(t=>`<fieldset><legend>${esc(t)}</legend><div class="btns"><button class="tb" data-grp="show" data-t="${esc(t)}">Tampilkan semua</button><button class="tb" data-grp="hide" data-t="${esc(t)}">Sembunyikan semua</button></div>${A.filter(a=>a.t===t).map(a=>`<label class="ck"><input type="checkbox" data-m="${esc(a.id)}"${HIDDEN.has(a.id)?'':' checked'}> ${esc(a.title)}</label>`).join('')}</fieldset>`).join('')
+ +`<div class="ge" id="cm" role="status">${esc(msg||'')}</div>`;
+}
+function saveHidden(arr){
+ HIDDEN=new Set(arr);LS.set('matdas_hidden',JSON.stringify(arr));drawCfg();
+ const dd=document.getElementById('dd');if(dd&&DATA.length)drawDash(dd);
+ db.collection('config').doc('materi').set({hidden:arr,updated:firebase.firestore.FieldValue.serverTimestamp()}).catch(e=>drawCfg('Gagal menyimpan: '+e.message));
+}
 function dash(dz){
- dz.innerHTML='<p class="empty">Memuat data mahasiswa…</p>';
+ dz.innerHTML='<div id="cfg" class="cfg"></div><div id="dd"><p class="empty">Memuat data mahasiswa…</p></div>';
+ const dd=dz.querySelector('#dd');drawCfg();
  dz.onclick=e=>{
   if(e.target.id==='csv')return csv();
-  const b=e.target.closest('[data-id]');if(b){SEL=SEL===b.dataset.id?null:b.dataset.id;drawDash(dz)}
+  const g=e.target.closest('[data-grp]');
+  if(g){const h=new Set(HIDDEN);A.filter(a=>a.t===g.dataset.t).forEach(a=>g.dataset.grp==='show'?h.delete(a.id):h.add(a.id));return saveHidden([...h])}
+  const b=e.target.closest('[data-id]');if(b){SEL=SEL===b.dataset.id?null:b.dataset.id;drawDash(dd)}
  };
- unsub=db.collection(COL).onSnapshot(s=>{DATA=s.docs.map(d=>({id:d.id,...d.data()}));drawDash(dz)},e=>{dz.innerHTML=`<p class="empty">Gagal membaca data: ${esc(e.message)}</p>`});
+ dz.onchange=e=>{const c=e.target.closest('[data-m]');if(c){const h=new Set(HIDDEN);c.checked?h.delete(c.dataset.m):h.add(c.dataset.m);saveHidden([...h])}};
+ unsub=db.collection(COL).onSnapshot(s=>{DATA=s.docs.map(d=>({id:d.id,...d.data()}));drawDash(dd)},e=>{dd.innerHTML=`<p class="empty">Gagal membaca data: ${esc(e.message)}</p>`});
 }
 function drawDash(dz){
  const L=LL(),sel=L.find(m=>m.id===SEL);
  const rataP=avg(L.map(m=>m.p)),tuntas=L.filter(m=>m.p>=100).length,adaKuis=L.filter(m=>Object.keys(m.quiz||{}).length).length;
- const per=A.map(a=>{const v=L.filter(m=>m.viewed&&m.viewed[a.id]).length,k=L.filter(m=>m.quiz&&m.quiz[a.id]);return `<tr><td>${esc(a.title)}</td><td>${v}</td><td>${QUIZ[a.id]?k.length:'-'}</td><td>${QUIZ[a.id]&&k.length?avg(k.map(m=>m.quiz[a.id].terbaik/m.quiz[a.id].total*100)):'-'}</td></tr>`}).join('');
- const rows=L.map(m=>`<tr data-id="${esc(m.id)}" class="${m.id===SEL?'sel':''}"><td><button class="tb" data-id="${esc(m.id)}">${esc(m.nim)}</button></td><td>${esc(m.nama)}</td><td><span class="mb"><i style="width:${m.p}%"></i></span>${m.p}%</td><td>${Object.keys(m.viewed||{}).length}/${A.length}</td><td>${Object.keys(m.quiz||{}).length}/${QIDS.length}</td><td>${Object.keys(m.quiz||{}).length?m.r+'%':'-'}</td><td>${fmt(tsMs(m))}</td></tr>`).join('');
+ const per=A.map(a=>{const v=L.filter(m=>m.viewed&&m.viewed[a.id]).length,k=L.filter(m=>m.quiz&&m.quiz[a.id]);return `<tr><td>${esc(a.title)}${HIDDEN.has(a.id)?' <i>(disembunyikan)</i>':''}</td><td>${v}</td><td>${QUIZ[a.id]?k.length:'-'}</td><td>${QUIZ[a.id]&&k.length?avg(k.map(m=>m.quiz[a.id].terbaik/m.quiz[a.id].total*100)):'-'}</td></tr>`}).join('');
+ const rows=L.map(m=>`<tr data-id="${esc(m.id)}" class="${m.id===SEL?'sel':''}"><td><button class="tb" data-id="${esc(m.id)}">${esc(m.nim)}</button></td><td>${esc(m.nama)}</td><td><span class="mb"><i style="width:${m.p}%"></i></span>${m.p}%</td><td>${VA().filter(a=>m.viewed&&m.viewed[a.id]).length}/${VA().length}</td><td>${VA().filter(a=>QUIZ[a.id]&&m.quiz&&m.quiz[a.id]).length}/${VA().filter(a=>QUIZ[a.id]).length}</td><td>${Object.keys(m.quiz||{}).length?m.r+'%':'-'}</td><td>${fmt(tsMs(m))}</td></tr>`).join('');
  let det='';
- if(sel){det=`<h3>Laporan: ${esc(sel.nama)} (${esc(sel.nim)})</h3><p style="font-family:var(--sans);font-size:14px;color:var(--muted)">Mulai ${fmt(sel.mulai)} · terakhir aktif ${fmt(tsMs(sel))} · progres ${sel.p}%</p><div class="tw"><table><tr><th>Materi</th><th>Dibuka</th><th>Skor terbaik</th><th>Skor terakhir</th><th>Percobaan</th><th>Kuis terakhir</th></tr>${A.map(a=>{const z=sel.quiz&&sel.quiz[a.id];return `<tr><td>${esc(a.title)}</td><td>${fmt(sel.viewed&&sel.viewed[a.id])}</td><td>${z?z.terbaik+'/'+z.total:(QUIZ[a.id]?'belum':'-')}</td><td>${z?z.skor+'/'+z.total:'-'}</td><td>${z?z.percobaan:'-'}</td><td>${z?fmt(z.waktu):'-'}</td></tr>`}).join('')}</table></div>`}
+ if(sel){det=`<h3>Laporan: ${esc(sel.nama)} (${esc(sel.nim)})</h3><p style="font-family:var(--sans);font-size:14px;color:var(--muted)">Mulai ${fmt(sel.mulai)} · terakhir aktif ${fmt(tsMs(sel))} · progres total ${sel.p}% · ${TOPS.map(t=>esc(t)+' '+tp(sel,t)+'%').join(' · ')}</p><div class="tw"><table><tr><th>Materi</th><th>Dibuka</th><th>Skor terbaik</th><th>Skor terakhir</th><th>Percobaan</th><th>Kuis terakhir</th></tr>${A.map(a=>{const z=sel.quiz&&sel.quiz[a.id];return `<tr><td>${esc(a.title)}</td><td>${fmt(sel.viewed&&sel.viewed[a.id])}</td><td>${z?z.terbaik+'/'+z.total:(QUIZ[a.id]?'belum':'-')}</td><td>${z?z.skor+'/'+z.total:'-'}</td><td>${z?z.percobaan:'-'}</td><td>${z?fmt(z.waktu):'-'}</td></tr>`}).join('')}</table></div>`}
  dz.innerHTML=`<div class="dtop"><span style="font:14px var(--sans);color:var(--muted)">Data tampil langsung (real-time).</span><button class="tb" id="csv">Unduh CSV</button></div>
 <div class="sm"><div><b>${L.length}</b><span>mahasiswa tercatat</span></div><div><b>${rataP}%</b><span>rata-rata progres</span></div><div><b>${tuntas}</b><span>selesai 100%</span></div><div><b>${adaKuis}</b><span>sudah mengerjakan kuis</span></div></div>
 <h3>Mahasiswa</h3>${L.length?`<div class="tw"><table><tr><th>NIM</th><th>Nama</th><th>Progres</th><th>Materi</th><th>Kuis</th><th>Rata skor</th><th>Terakhir aktif</th></tr>${rows}</table></div><p style="font:13px var(--sans);color:var(--muted)">Klik NIM untuk melihat laporan per orang.</p>`:'<p class="empty">Belum ada mahasiswa yang tercatat.</p>'}${det}
+<h3>Per topik</h3><div class="tw"><table><tr><th>Topik</th><th>Rata-rata progres</th></tr>${TOPS.map(t=>`<tr><td>${esc(t)}</td><td><span class="mb"><i style="width:${avg(L.map(m=>tp(m,t)))}%"></i></span>${avg(L.map(m=>tp(m,t)))}%</td></tr>`).join('')}</table></div>
 <h3>Per materi</h3><div class="tw"><table><tr><th>Materi</th><th>Dibuka</th><th>Kuis selesai</th><th>Rata skor %</th></tr>${per}</table></div>`;
 }
 function csv(){
  const L=LL(),q=c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"';
- const head=['NIM','Nama','Progres %','Materi dibuka','Kuis selesai','Rata-rata skor %','Terakhir aktif',...QIDS.map(id=>'Kuis '+A.find(a=>a.id===id).title)];
- const body=L.map(m=>[m.nim,m.nama,m.p,Object.keys(m.viewed||{}).length,Object.keys(m.quiz||{}).length,Object.keys(m.quiz||{}).length?m.r:'',tsMs(m)?fmt(tsMs(m)):'',...QIDS.map(id=>m.quiz&&m.quiz[id]?Math.round(m.quiz[id].terbaik/m.quiz[id].total*100):'')]);
+ const head=['NIM','Nama','Progres %','Materi dibuka','Kuis selesai','Rata-rata skor %','Terakhir aktif',...QIDS.map(id=>'Kuis '+A.find(a=>a.id===id).title),...TOPS.map(t=>'Progres '+t+' %')];
+ const body=L.map(m=>[m.nim,m.nama,m.p,Object.keys(m.viewed||{}).length,Object.keys(m.quiz||{}).length,Object.keys(m.quiz||{}).length?m.r:'',tsMs(m)?fmt(tsMs(m)):'',...QIDS.map(id=>m.quiz&&m.quiz[id]?Math.round(m.quiz[id].terbaik/m.quiz[id].total*100):''),...TOPS.map(t=>tp(m,t))]);
  const t=[head,...body].map(r=>r.map(q).join(';')).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='rekap-matdas.csv';a.click();
 }
 function list(){
- app.innerHTML=`<div class="ctl"><input type="search" id="q" placeholder="Cari materi, misalnya limit" aria-label="Cari materi" value="${q.replace(/"/g,'&quot;')}"><div class="chips" id="ch"></div></div><div class="list" id="ls"></div>`;
+ if(!chipsT().includes(topic))topic='Semua';
+ app.innerHTML=`<div class="ctl"><div class="tpr" id="tpr"></div><input type="search" id="q" placeholder="Cari materi, misalnya limit" aria-label="Cari materi" value="${q.replace(/"/g,'&quot;')}"><div class="chips" id="ch"></div></div><div class="list" id="ls"></div>`;
  const ch=document.getElementById('ch');
- tops.forEach(t=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.setAttribute('aria-pressed',t===topic);b.onclick=()=>{topic=t;draw()};ch.appendChild(b)});
- document.getElementById('q').oninput=e=>{q=e.target.value;fill()};fill();
+ chipsT().forEach(t=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.setAttribute('aria-pressed',t===topic);b.onclick=()=>{topic=t;draw()};ch.appendChild(b)});
+ document.getElementById('q').oninput=e=>{q=e.target.value;fill()};fill();drawTopics();
 }
 function draw(){[...document.querySelectorAll('.chip')].forEach(b=>b.setAttribute('aria-pressed',b.textContent===topic));fill()}
 function fill(){
- const r=A.filter(a=>(topic==='Semua'||a.t===topic)&&(a.title+a.s).toLowerCase().includes(q.trim().toLowerCase()));
- document.getElementById('ls').innerHTML=r.length?r.map(a=>`<a class="item" href="#${a.id}"><small>${a.t}${stt(a.id)}</small><b>${a.title}</b><p>${a.s}</p></a>`).join(''):'<div class="empty">Tidak ada materi yang cocok. Coba kata kunci lain atau pilih Semua.</div>';
+ const r=VA().filter(a=>(topic==='Semua'||a.t===topic)&&(a.title+a.s).toLowerCase().includes(q.trim().toLowerCase()));
+ document.getElementById('ls').innerHTML=r.length?r.map(a=>`<a class="item" href="#${a.id}"><small>${a.t}${stt(a.id)}</small><b>${a.title}</b><p>${a.s}</p></a>`).join(''):`<div class="empty">${VA().length?'Tidak ada materi yang cocok. Coba kata kunci lain atau pilih Semua.':'Belum ada materi yang dibuka dosen.'}</div>`;
 }
 function show(id){
- const a=A.find(x=>x.id===id),sib=A.filter(x=>x.t===a.t),i=sib.indexOf(a);
+ if(HIDDEN.has(id))return blocked();
+ const a=A.find(x=>x.id===id),sib=VA().filter(x=>x.t===a.t),i=sib.indexOf(a);
  app.innerHTML=`<article><a class="back" href="#" onclick="topic='${a.t}'">← ${a.t}</a><div style="font:13px var(--sans);color:var(--muted)">Bagian ${i+1} dari ${sib.length}</div><h2>${a.title}</h2>${vid(a.id)}${a.b}${qlink(a.id)}<div class="nav">${i>0?`<a href="#${sib[i-1].id}">← ${sib[i-1].title}</a>`:'<span></span>'}${i<sib.length-1?`<a href="#${sib[i+1].id}">${sib[i+1].title} →</a>`:''}</div></article>`;
  scrollTo(0,0);initAnim();markViewed(id);
 }
 const qlink=id=>QUIZ[id]?`<a class="qlink" href="#kuis-${id}"><div><b>Kuis singkat</b><small>${QUIZ[id].length} soal${ME&&ME.quiz[id]?` · skor terbaik ${ME.quiz[id].terbaik}/${ME.quiz[id].total}`:' · dikerjakan di halaman terpisah'}</small></div><span>Kerjakan kuis →</span></a>`:'';
 function showQuiz(id){
- const a=A.find(x=>x.id===id),sib=A.filter(x=>x.t===a.t),i=sib.indexOf(a),nx=sib[i+1];
+ if(HIDDEN.has(id))return blocked();
+ const a=A.find(x=>x.id===id),sib=VA().filter(x=>x.t===a.t),i=sib.indexOf(a),nx=sib[i+1];
  app.innerHTML=`<article class="qpage"><a class="back" href="#${a.id}">← Kembali ke materi</a><div style="font:13px var(--sans);color:var(--muted)">${a.t} · Bagian ${i+1} dari ${sib.length}</div><h2>Kuis: ${a.title}</h2>${quiz(a.id)}<div class="nav"><a href="#${a.id}">← Baca materi lagi</a>${nx?`<a href="#${nx.id}">${nx.title} →</a>`:'<a href="#">Daftar materi →</a>'}</div></article>`;
  scrollTo(0,0);initQuiz();
 }
