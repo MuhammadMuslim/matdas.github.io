@@ -91,17 +91,54 @@ td,th{border:1px solid var(--line);padding:6px 12px;text-align:center}
 .mx{display:inline-grid;grid-template-columns:repeat(var(--c),auto);gap:2px 14px;padding:2px 10px;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:6px;vertical-align:middle;font-style:normal;margin:0 4px;text-align:center}
 footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);font:14px var(--sans)}
 @media (max-width:480px){.hero{grid-template-columns:1fr}.hero svg{display:none}}
+.qlink{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:30px 0 0;padding:14px 16px;border:1px solid var(--accent);border-left-width:4px;border-radius:8px;background:var(--soft);color:var(--ink);text-decoration:none;font-family:var(--sans)}
+.qlink b{display:block;font-size:17px}
+.qlink small{color:var(--muted);font-size:13px}
+.qlink span{flex:none;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:8px 12px;font-weight:600;font-size:14px}
+.qpage .nav{margin-top:28px}
+.me{display:flex;align-items:center;gap:8px;font:13px var(--sans);color:var(--muted);min-width:0}
+.me span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+.prog{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line);font-family:var(--sans)}
+.prog .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:9px;padding-bottom:9px}
+.pb{flex:1 1 140px;height:10px;border-radius:99px;background:var(--soft);overflow:hidden}
+.pb i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .5s}
+.prog b{font-size:14px;min-width:3em;text-align:right}
+.prog small{color:var(--muted);font-size:12px}
+.gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;background:rgba(10,16,22,.65)}
+.gc{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:12px;font-family:var(--sans)}
+.gc h2{font:600 22px var(--serif);margin:0}
+.gc p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.gc label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.gc input,.pin input{font:16px var(--sans);padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);padding:10px 14px}
+.ge{color:#e5484d;font:14px var(--sans);min-height:1em}
+.sm{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.sm div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface);font-family:var(--sans)}
+.sm b{display:block;font-size:24px}
+.sm span{font-size:12px;color:var(--muted)}
+.tw{overflow-x:auto}
+.tw table{width:100%}
+.tw td,.tw th{text-align:left;white-space:nowrap}
+.tw tr.sel td{background:var(--soft)}
+.tw tr[data-id]{cursor:pointer}
+.mb{display:inline-block;width:70px;height:8px;border-radius:9px;background:var(--soft);overflow:hidden;vertical-align:middle;margin-right:6px}
+.mb i{display:block;height:100%;background:var(--accent)}
+.dtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-<div class="top"><a class="logo" href="#" id="home">Matdas<span>Kuliah</span></a><button class="tb" id="theme" aria-label="Ganti tema">Tema</button></div>
+<div class="top"><a class="logo" href="#" id="home">Matdas<span>Kuliah</span></a><div class="me"><span id="me"></span><button class="tb" id="theme" aria-label="Ganti tema">Tema</button></div></div>
 <div class="hero"><div><h1>Matematika dasar untuk tahun pertama kuliah</h1><p>Ringkasan materi, contoh soal, dan pembahasan langkah demi langkah.</p></div>
 <svg viewBox="0 0 150 110" aria-hidden="true"><path d="M10 100H140M20 105V5" stroke="var(--muted)" stroke-width="1.2" fill="none"/><path d="M26 98C50 98 62 6 90 8S124 70 142 40" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="90" cy="8" r="4.5" fill="var(--accent)"/></svg></div>
 </div></header>
+<div class="prog" id="prog" hidden><div class="wrap"><div class="pb"><i></i></div><b>0%</b><small></small></div></div>
 <main class="wrap" id="app"></main>
 <footer><div class="wrap">© 2026 <a href="https://ulim-dev.github.io/Profile.github.io/" target="_blank" rel="noopener noreferrer">ulim.dev</a></div></footer>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const M=s=>{const r=s.split(';').map(x=>x.trim().split(/\s+/));return `<span class="mx" style="--c:${r[0].length}">${r.flat().map(c=>`<span>${c}</span>`).join('')}</span>`};
 const P=s=>s.split(';').map(r=>r.trim().split(/\s+/));
@@ -262,7 +299,7 @@ function initQuiz(){
     bs.forEach((x,k)=>{x.disabled=true;if(k==ans)x.classList.add('ok')});
     if(i==ans)ok++;else b.classList.add('no');
     const f=q.querySelector('.fb');f.querySelector('b').textContent=i==ans?'Benar!':'Belum tepat.';f.hidden=false;
-    if(++done==Qs.length){res.innerHTML=`Skor kamu: ${ok} dari ${Qs.length} <button class="tb rq">Ulangi kuis</button>`;res.querySelector('.rq').onclick=()=>{z.outerHTML=quiz(z.dataset.id);initQuiz()}}
+    if(++done==Qs.length){recordQuiz(z.dataset.id,ok,Qs.length);res.innerHTML=`Skor kamu: ${ok} dari ${Qs.length} <button class="tb rq">Ulangi kuis</button>`;res.querySelector('.rq').onclick=()=>{z.outerHTML=quiz(z.dataset.id);initQuiz()}}
    })})});
 }
 function initAnim(){initQuiz();document.querySelectorAll('.vp').forEach(d=>d.ontoggle=()=>{if(d.open&&!d.querySelector('iframe'))d.insertAdjacentHTML('beforeend',`<iframe src="https://www.youtube-nocookie.com/embed/${d.dataset.v}" title="Video pendukung" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`)});document.querySelectorAll('.anim').forEach(el=>({mul:aMul,sar:aSar,idx:aIdx,inv:aInv,kof:aKof,seq:aSeq}[el.dataset.t](el)))}
@@ -564,6 +601,128 @@ const A=[
 ];
 const app=document.getElementById('app');let topic='Semua',q='';
 const tops=['Semua',...new Set(A.map(a=>a.t))];
+
+/* ===== Firebase + pelacakan mahasiswa ===== */
+// Isi dengan konfigurasi web app Firebase (sama seperti proyek kuis). Kosong = mode lokal saja.
+const FB_CONFIG={apiKey:"",authDomain:"",projectId:"",storageBucket:"",messagingSenderId:"",appId:""};
+const COL='matdas_siswa';
+let db=null,ME=null,FB_READY=false,FBP=null,DATA=[],SEL=null,unsub=null,PIN_OK=false;
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const QIDS=Object.keys(QUIZ).filter(id=>A.some(a=>a.id===id));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=m=>{if(!m)return 0;const v=A.filter(a=>m.viewed&&m.viewed[a.id]).length,k=QIDS.filter(id=>m.quiz&&m.quiz[id]).length;return Math.round((v+k)/(A.length+QIDS.length)*100)};
+const stt=id=>ME&&ME.viewed[id]?' · ✓ dibuka'+(ME.quiz[id]?` · kuis ${ME.quiz[id].terbaik}/${ME.quiz[id].total}`:''):'';
+async function initFB(){
+ if(!FB_CONFIG.projectId||!window.firebase)return;
+ try{firebase.initializeApp(FB_CONFIG);await firebase.auth().signInAnonymously();db=firebase.firestore();FB_READY=true}catch(e){console.error(e)}
+}
+function loadLocal(){try{return JSON.parse(LS.get('matdas_me')||'null')}catch(e){return null}}
+function push(){
+ if(!ME)return;
+ LS.set('matdas_me',JSON.stringify(ME));
+ if(!FB_READY)return;
+ db.collection(COL).doc(ME.nim).set({nim:ME.nim,nama:ME.nama,mulai:ME.mulai,viewed:ME.viewed,quiz:ME.quiz,progress:pct(ME),materiDibuka:Object.keys(ME.viewed).length,kuisSelesai:Object.keys(ME.quiz).length,terakhir:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(e=>console.error(e));
+}
+async function syncRemote(){
+ if(!ME||!FB_READY)return;
+ try{const d=await db.collection(COL).doc(ME.nim).get();if(d.exists){const x=d.data();ME.viewed={...(x.viewed||{}),...ME.viewed};ME.quiz={...(x.quiz||{}),...ME.quiz};ME.mulai=x.mulai||ME.mulai}}catch(e){console.error(e)}
+}
+async function login(nama,nim){
+ if(FBP)await FBP;
+ ME={nama,nim,viewed:{},quiz:{},mulai:Date.now()};
+ await syncRemote();push();renderMe();route();
+}
+function markViewed(id){if(!ME||ME.viewed[id])return;ME.viewed[id]=Date.now();push();renderProg()}
+function recordQuiz(id,skor,total){
+ if(!ME)return;const o=ME.quiz[id]||{};
+ ME.quiz[id]={skor,total,terbaik:Math.max(o.terbaik||0,skor),percobaan:(o.percobaan||0)+1,waktu:Date.now()};
+ push();renderProg();
+}
+function renderMe(){
+ const e=document.getElementById('me');
+ e.innerHTML=ME?`<span>${esc(ME.nama)} · ${esc(ME.nim)}</span> <button class="tb" id="out">Keluar</button>`:'';
+ const o=document.getElementById('out');
+ if(o)o.onclick=()=>{ME=null;LS.del('matdas_me');renderMe();route()};
+ renderProg();
+}
+function renderProg(){
+ const b=document.getElementById('prog');
+ if(!ME||location.hash==='#dosen'){b.hidden=true;return}
+ const p=pct(ME);b.hidden=false;
+ b.querySelector('i').style.width=p+'%';b.querySelector('b').textContent=p+'%';
+ b.querySelector('small').textContent=`${Object.keys(ME.viewed).length}/${A.length} materi · ${Object.keys(ME.quiz).length}/${QIDS.length} kuis`;
+}
+function gate(){
+ if(document.getElementById('gate'))return;
+ const g=document.createElement('div');g.className='gate';g.id='gate';
+ g.innerHTML=`<form class="gc"><h2>Isi data dulu</h2><p>Nama dan NIM dipakai untuk mencatat materi yang kamu buka dan hasil kuismu.</p><label>Nama lengkap<input id="gn" autocomplete="name" required></label><label>NIM<input id="gi" autocomplete="off" required></label><div class="ge" id="ge" role="alert"></div><button class="tb pri" id="gb">Mulai belajar</button></form>`;
+ document.body.appendChild(g);
+ g.querySelector('form').onsubmit=async ev=>{
+  ev.preventDefault();
+  const n=g.querySelector('#gn').value.trim().replace(/\s+/g,' '),i=g.querySelector('#gi').value.replace(/\s/g,''),er=g.querySelector('#ge');
+  if(n.length<3){er.textContent='Nama minimal 3 huruf.';return}
+  if(!/^[A-Za-z0-9]{5,20}$/.test(i)){er.textContent='NIM hanya huruf/angka, 5–20 karakter.';return}
+  g.querySelector('#gb').disabled=true;er.textContent='';
+  await login(n,i);g.remove();
+ };
+ g.querySelector('#gn').focus();
+}
+async function boot(){
+ ME=loadLocal();renderMe();route();
+ FBP=initFB();await FBP;
+ if(ME&&FB_READY){await syncRemote();push();renderProg();if(document.getElementById('ls'))fill()}
+ if(location.hash==='#dosen')route();
+}
+
+/* ===== Dasbor dosen (#dosen) ===== */
+const fmt=ms=>ms?new Date(ms).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'}):'-';
+const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
+const skorRata=m=>avg(Object.values(m.quiz||{}).map(z=>z.terbaik/z.total*100));
+const tsMs=m=>m.terakhir&&m.terakhir.toMillis?m.terakhir.toMillis():0;
+const LL=()=>DATA.map(m=>({...m,p:pct(m),r:skorRata(m)})).sort((a,b)=>(a.nama||'').localeCompare(b.nama||''));
+async function dosen(){
+ app.innerHTML='<article><a class="back" href="#">← Daftar materi</a><h2>Dasbor dosen</h2><div id="dz"><p class="empty">Menghubungkan ke Firebase…</p></div></article>';
+ scrollTo(0,0);
+ const dz=document.getElementById('dz');
+ if(FBP)await FBP;
+ if(!FB_READY){dz.innerHTML='<p class="empty">Firebase belum terhubung. Isi FB_CONFIG di index.html lalu muat ulang halaman.</p>';return}
+ if(PIN_OK)return dash(dz);
+ dz.innerHTML='<div class="pin"><p>Masukkan PIN dosen.</p><input id="pn" type="password" autocomplete="off" aria-label="PIN dosen"> <button class="tb pri" id="pg">Masuk</button><div class="ge" id="pe" role="alert"></div></div>';
+ const go=async()=>{
+  try{const d=await db.collection('config').doc('rahasia').get();
+   if(d.exists&&String(d.data().pin)===dz.querySelector('#pn').value.trim()){PIN_OK=true;dash(dz)}
+   else dz.querySelector('#pe').textContent='PIN salah.'}
+  catch(e){dz.querySelector('#pe').textContent='Tidak bisa membaca PIN: '+e.message}
+ };
+ dz.querySelector('#pg').onclick=go;dz.querySelector('#pn').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+function dash(dz){
+ dz.innerHTML='<p class="empty">Memuat data mahasiswa…</p>';
+ dz.onclick=e=>{
+  if(e.target.id==='csv')return csv();
+  const b=e.target.closest('[data-id]');if(b){SEL=SEL===b.dataset.id?null:b.dataset.id;drawDash(dz)}
+ };
+ unsub=db.collection(COL).onSnapshot(s=>{DATA=s.docs.map(d=>({id:d.id,...d.data()}));drawDash(dz)},e=>{dz.innerHTML=`<p class="empty">Gagal membaca data: ${esc(e.message)}</p>`});
+}
+function drawDash(dz){
+ const L=LL(),sel=L.find(m=>m.id===SEL);
+ const rataP=avg(L.map(m=>m.p)),tuntas=L.filter(m=>m.p>=100).length,adaKuis=L.filter(m=>Object.keys(m.quiz||{}).length).length;
+ const per=A.map(a=>{const v=L.filter(m=>m.viewed&&m.viewed[a.id]).length,k=L.filter(m=>m.quiz&&m.quiz[a.id]);return `<tr><td>${esc(a.title)}</td><td>${v}</td><td>${QUIZ[a.id]?k.length:'-'}</td><td>${QUIZ[a.id]&&k.length?avg(k.map(m=>m.quiz[a.id].terbaik/m.quiz[a.id].total*100)):'-'}</td></tr>`}).join('');
+ const rows=L.map(m=>`<tr data-id="${esc(m.id)}" class="${m.id===SEL?'sel':''}"><td><button class="tb" data-id="${esc(m.id)}">${esc(m.nim)}</button></td><td>${esc(m.nama)}</td><td><span class="mb"><i style="width:${m.p}%"></i></span>${m.p}%</td><td>${Object.keys(m.viewed||{}).length}/${A.length}</td><td>${Object.keys(m.quiz||{}).length}/${QIDS.length}</td><td>${Object.keys(m.quiz||{}).length?m.r+'%':'-'}</td><td>${fmt(tsMs(m))}</td></tr>`).join('');
+ let det='';
+ if(sel){det=`<h3>Laporan: ${esc(sel.nama)} (${esc(sel.nim)})</h3><p style="font-family:var(--sans);font-size:14px;color:var(--muted)">Mulai ${fmt(sel.mulai)} · terakhir aktif ${fmt(tsMs(sel))} · progres ${sel.p}%</p><div class="tw"><table><tr><th>Materi</th><th>Dibuka</th><th>Skor terbaik</th><th>Skor terakhir</th><th>Percobaan</th><th>Kuis terakhir</th></tr>${A.map(a=>{const z=sel.quiz&&sel.quiz[a.id];return `<tr><td>${esc(a.title)}</td><td>${fmt(sel.viewed&&sel.viewed[a.id])}</td><td>${z?z.terbaik+'/'+z.total:(QUIZ[a.id]?'belum':'-')}</td><td>${z?z.skor+'/'+z.total:'-'}</td><td>${z?z.percobaan:'-'}</td><td>${z?fmt(z.waktu):'-'}</td></tr>`}).join('')}</table></div>`}
+ dz.innerHTML=`<div class="dtop"><span style="font:14px var(--sans);color:var(--muted)">Data tampil langsung (real-time).</span><button class="tb" id="csv">Unduh CSV</button></div>
+<div class="sm"><div><b>${L.length}</b><span>mahasiswa tercatat</span></div><div><b>${rataP}%</b><span>rata-rata progres</span></div><div><b>${tuntas}</b><span>selesai 100%</span></div><div><b>${adaKuis}</b><span>sudah mengerjakan kuis</span></div></div>
+<h3>Mahasiswa</h3>${L.length?`<div class="tw"><table><tr><th>NIM</th><th>Nama</th><th>Progres</th><th>Materi</th><th>Kuis</th><th>Rata skor</th><th>Terakhir aktif</th></tr>${rows}</table></div><p style="font:13px var(--sans);color:var(--muted)">Klik NIM untuk melihat laporan per orang.</p>`:'<p class="empty">Belum ada mahasiswa yang tercatat.</p>'}${det}
+<h3>Per materi</h3><div class="tw"><table><tr><th>Materi</th><th>Dibuka</th><th>Kuis selesai</th><th>Rata skor %</th></tr>${per}</table></div>`;
+}
+function csv(){
+ const L=LL(),q=c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"';
+ const head=['NIM','Nama','Progres %','Materi dibuka','Kuis selesai','Rata-rata skor %','Terakhir aktif',...QIDS.map(id=>'Kuis '+A.find(a=>a.id===id).title)];
+ const body=L.map(m=>[m.nim,m.nama,m.p,Object.keys(m.viewed||{}).length,Object.keys(m.quiz||{}).length,Object.keys(m.quiz||{}).length?m.r:'',tsMs(m)?fmt(tsMs(m)):'',...QIDS.map(id=>m.quiz&&m.quiz[id]?Math.round(m.quiz[id].terbaik/m.quiz[id].total*100):'')]);
+ const t=[head,...body].map(r=>r.map(q).join(';')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='rekap-matdas.csv';a.click();
+}
 function list(){
  app.innerHTML=`<div class="ctl"><input type="search" id="q" placeholder="Cari materi, misalnya limit" aria-label="Cari materi" value="${q.replace(/"/g,'&quot;')}"><div class="chips" id="ch"></div></div><div class="list" id="ls"></div>`;
  const ch=document.getElementById('ch');
@@ -573,15 +732,29 @@ function list(){
 function draw(){[...document.querySelectorAll('.chip')].forEach(b=>b.setAttribute('aria-pressed',b.textContent===topic));fill()}
 function fill(){
  const r=A.filter(a=>(topic==='Semua'||a.t===topic)&&(a.title+a.s).toLowerCase().includes(q.trim().toLowerCase()));
- document.getElementById('ls').innerHTML=r.length?r.map(a=>`<a class="item" href="#${a.id}"><small>${a.t}</small><b>${a.title}</b><p>${a.s}</p></a>`).join(''):'<div class="empty">Tidak ada materi yang cocok. Coba kata kunci lain atau pilih Semua.</div>';
+ document.getElementById('ls').innerHTML=r.length?r.map(a=>`<a class="item" href="#${a.id}"><small>${a.t}${stt(a.id)}</small><b>${a.title}</b><p>${a.s}</p></a>`).join(''):'<div class="empty">Tidak ada materi yang cocok. Coba kata kunci lain atau pilih Semua.</div>';
 }
 function show(id){
  const a=A.find(x=>x.id===id),sib=A.filter(x=>x.t===a.t),i=sib.indexOf(a);
- app.innerHTML=`<article><a class="back" href="#" onclick="topic='${a.t}'">← ${a.t}</a><div style="font:13px var(--sans);color:var(--muted)">Bagian ${i+1} dari ${sib.length}</div><h2>${a.title}</h2>${vid(a.id)}${a.b}${quiz(a.id)}<div class="nav">${i>0?`<a href="#${sib[i-1].id}">← ${sib[i-1].title}</a>`:'<span></span>'}${i<sib.length-1?`<a href="#${sib[i+1].id}">${sib[i+1].title} →</a>`:''}</div></article>`;
- scrollTo(0,0);initAnim();
+ app.innerHTML=`<article><a class="back" href="#" onclick="topic='${a.t}'">← ${a.t}</a><div style="font:13px var(--sans);color:var(--muted)">Bagian ${i+1} dari ${sib.length}</div><h2>${a.title}</h2>${vid(a.id)}${a.b}${qlink(a.id)}<div class="nav">${i>0?`<a href="#${sib[i-1].id}">← ${sib[i-1].title}</a>`:'<span></span>'}${i<sib.length-1?`<a href="#${sib[i+1].id}">${sib[i+1].title} →</a>`:''}</div></article>`;
+ scrollTo(0,0);initAnim();markViewed(id);
 }
-function route(){const h=location.hash.slice(1);A.some(a=>a.id===h)?show(h):list()}
-addEventListener('hashchange',route);route();
+const qlink=id=>QUIZ[id]?`<a class="qlink" href="#kuis-${id}"><div><b>Kuis singkat</b><small>${QUIZ[id].length} soal${ME&&ME.quiz[id]?` · skor terbaik ${ME.quiz[id].terbaik}/${ME.quiz[id].total}`:' · dikerjakan di halaman terpisah'}</small></div><span>Kerjakan kuis →</span></a>`:'';
+function showQuiz(id){
+ const a=A.find(x=>x.id===id),sib=A.filter(x=>x.t===a.t),i=sib.indexOf(a),nx=sib[i+1];
+ app.innerHTML=`<article class="qpage"><a class="back" href="#${a.id}">← Kembali ke materi</a><div style="font:13px var(--sans);color:var(--muted)">${a.t} · Bagian ${i+1} dari ${sib.length}</div><h2>Kuis: ${a.title}</h2>${quiz(a.id)}<div class="nav"><a href="#${a.id}">← Baca materi lagi</a>${nx?`<a href="#${nx.id}">${nx.title} →</a>`:'<a href="#">Daftar materi →</a>'}</div></article>`;
+ scrollTo(0,0);initQuiz();
+}
+function route(){
+ if(unsub){unsub();unsub=null}
+ const h=location.hash.slice(1);
+ if(h==='dosen'){renderProg();return dosen()}
+ if(!ME)gate();
+ renderProg();
+ if(h.startsWith('kuis-')){const id=h.slice(5);if(QUIZ[id]&&A.some(a=>a.id===id))return showQuiz(id)}
+ A.some(a=>a.id===h)?show(h):list()
+}
+addEventListener('hashchange',route);boot();
 document.getElementById('theme').onclick=()=>{const r=document.documentElement,d=matchMedia('(prefers-color-scheme:dark)').matches;const cur=r.dataset.theme||(d?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark'};
 </script>
 </body>
