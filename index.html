@@ -72,6 +72,18 @@ td,th{border:1px solid var(--line);padding:6px 12px;text-align:center}
 .vp b{font-size:15px}
 .vp iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px;margin-top:10px}
 .vn{font-size:13px;color:var(--muted);margin:8px 0 0}
+.qz{margin-top:34px;border-top:2px solid var(--accent);padding-top:6px;font-family:var(--sans)}
+.qz h3{font-family:var(--serif)}
+.qz .q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
+.qz .q>p{margin:0 0 8px;font-family:var(--serif)}
+.qz .o{display:grid;gap:8px}
+.qz .o button{text-align:left;font:15px var(--sans);padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.qz .o button:hover:not(:disabled){border-color:var(--accent)}
+.qz .o button:disabled{color:var(--ink);opacity:1;cursor:default}
+.qz .o button.ok{background:var(--soft);border-color:var(--accent);font-weight:600}
+.qz .o button.no{border-color:#b42318;background:rgba(180,35,24,.14)}
+.qz .fb{margin-top:8px;font-size:15px}
+.qz .qs{font:600 16px var(--sans);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .vid{display:flex;align-items:center;gap:12px;margin:10px 0;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);text-decoration:none;font-family:var(--sans)}
 .vid .pi{flex:none;width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:14px}
 .vid small{display:block;color:var(--muted);font-size:12px}
@@ -190,7 +202,70 @@ function aSeq(el){
 const V1=['Dasar-Dasar Matriks','v1tlLgPxOlE'],V2=['Operasi pada Matriks','nPBdsLdQtzM'],V3=['Operasi pada Matriks Lanjutan','-W2CfcackKA'],V4=['Jenis-Jenis Matriks','r1DgnoTjA6Y'],V5=['Determinan pada Matriks','eFdGTUJhhxs'],V6=['Matriks Minor, Kofaktor, dan Adjoin','xsfnODRdm6g'];
 const VID={'matriks-pengertian':[V1],'matriks-elemen':[V1],'matriks-jenis':[V4],'matriks-khusus':[V4],'matriks-operasi':[V2],'matriks-sifat-operasi':[V3],'matriks-determinan':[V5],'matriks-kofaktor':[V6],'matriks-invers':[V6],'matriks-invers3':[V6]};
 const vid=id=>(VID[id]||[]).map(([t,v])=>`<div class="vp"><small>▶ Tonton dulu sebelum membaca materi di bawah</small><b>${t}</b><iframe src="https://www.youtube-nocookie.com/embed/${v}" title="${t}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe><p class="vn"><a href="https://youtu.be/${v}" target="_blank" rel="noopener noreferrer">Buka di YouTube</a> jika pemutar tidak muncul.</p></div>`).join('');
-function initAnim(){document.querySelectorAll('.vp').forEach(d=>d.ontoggle=()=>{if(d.open&&!d.querySelector('iframe'))d.insertAdjacentHTML('beforeend',`<iframe src="https://www.youtube-nocookie.com/embed/${d.dataset.v}" title="Video pendukung" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`)});document.querySelectorAll('.anim').forEach(el=>({mul:aMul,sar:aSar,idx:aIdx,inv:aInv,kof:aKof,seq:aSeq}[el.dataset.t](el)))}
+const QUIZ={
+'matriks-pengertian':[
+[`Matriks ${M('1 2 3;4 5 6')} berordo ...`,['2×3','3×2','2×2','6×1'],0,'Ada 2 baris dan 3 kolom, jadi ordonya 2×3.'],
+[`Pada matriks yang sama, elemen <i>u</i><sub>23</sub> adalah ...`,['3','4','6','5'],2,'<i>u</i><sub>23</sub> artinya baris 2, kolom 3, yaitu 6.'],
+[`Jika ${M('x 2;3 y')} = ${M('5 2;3 7')}, maka <i>x</i> + <i>y</i> = ...`,['10','12','8','14'],1,'Elemen seletak sama, jadi <i>x</i> = 5 dan <i>y</i> = 7. Jumlahnya 12.']],
+'matriks-jenis':[
+['Matriks yang semua elemennya nol disebut matriks ...',['identitas','nol','diagonal','simetris'],1,'Itu definisi matriks nol, ditulis <i>O</i>.'],
+[`Matriks ${M('1 0;0 1')} disebut matriks ...`,['nol','identitas','baris','kolom'],1,'Diagonal utamanya 1 dan sisanya 0, itulah matriks identitas.'],
+[`Matriks ${M('2 1;0 3')} adalah matriks ...`,['segitiga atas','segitiga bawah','nol','identitas'],0,'Elemen di bawah diagonal utama bernilai 0, jadi segitiga atas.']],
+'matriks-operasi':[
+[`${M('1 2;3 4')} + ${M('1 1;1 1')} = ...`,[M('2 3;4 5'),M('1 3;3 5'),M('2 3;4 4'),M('0 1;2 3')],0,'Jumlahkan elemen yang seletak: 1+1, 2+1, 3+1, 4+1.'],
+[`2 ${M('1 3;0 2')} = ...`,[M('2 3;0 2'),M('2 6;0 4'),M('3 5;2 4'),M('1 6;0 4')],1,'Setiap elemen dikali 2.'],
+['Jika <i>A</i> berordo 2×3 dan <i>B</i> berordo 3×2, ordo <i>AB</i> adalah ...',['2×2','3×3','2×3','tidak bisa dikalikan'],0,'Kolom <i>A</i> (3) sama dengan baris <i>B</i> (3), hasilnya berordo 2×2.']],
+'matriks-sifat-operasi':[
+['Secara umum, <i>AB</i> = <i>BA</i> ...',['selalu benar','tidak selalu benar','hanya untuk matriks nol','hanya untuk 2×2'],1,'Perkalian matriks tidak komutatif.'],
+['Hasil <i>A</i>·<i>I</i> (<i>I</i> identitas) adalah ...',['<i>I</i>','<i>O</i>','<i>A</i>','2<i>A</i>'],2,'Matriks identitas tidak mengubah matriks yang dikalikan.'],
+[`Transpos ${M('1 2 3;4 5 6')} berordo ...`,['3×2','2×3','3×3','1×6'],0,'Baris menjadi kolom, jadi ordonya 3×2.']],
+'matriks-determinan':[
+[`det ${M('3 1;2 4')} = ...`,['14','10','12','2'],1,'3·4 − 1·2 = 12 − 2 = 10.'],
+['Matriks dengan determinan 0 disebut matriks ...',['identitas','singular','simetris','diagonal'],1,'Matriks singular tidak punya invers.'],
+[`det ${M('2 5;0 3')} = ...`,['10','6','15','5'],1,'Matriks segitiga: kalikan diagonalnya, 2·3 = 6.']],
+'matriks-kofaktor':[
+['Kofaktor <i>C</i><sub>12</sub> bertanda ...',['+','−','selalu nol','tergantung nilainya'],1,'Tandanya (−1)<sup>1+2</sup> = −1.'],
+['Adjoin adalah ...',['invers matriks','transpos matriks kofaktor','determinan matriks','matriks identitas'],1,'Susun kofaktor, lalu transposkan.'],
+[`Minor <i>M</i><sub>11</sub> dari ${M('2 1;3 4')} adalah ...`,['2','4','3','1'],1,'Hapus baris 1 dan kolom 1, yang tersisa hanya 4.']],
+'matriks-invers':[
+['Matriks punya invers jika determinannya ...',['sama dengan nol','tidak sama dengan nol','negatif','sama dengan 1'],1,'Determinan nol berarti singular dan tidak punya invers.'],
+[`Invers ${M('2 0;0 2')} adalah ...`,[M('1/2 0;0 1/2'),M('2 0;0 2'),M('−2 0;0 −2'),M('0 2;2 0')],0,'det = 4, adjoinnya ${M("2 0;0 2")}, lalu dibagi 4.'.replace('${M("2 0;0 2")}',M('2 0;0 2'))],
+['<i>A</i><sup>−1</sup><i>A</i> = ...',['<i>O</i>','<i>I</i>','<i>A</i>','det <i>A</i>'],1,'Invers dikali matriksnya menghasilkan matriks identitas.']],
+'matriks-spl':[
+['Sistem <i>AX</i> = <i>B</i> diselesaikan dengan <i>X</i> = ...',['<i>BA</i><sup>−1</sup>','<i>A</i><sup>−1</sup><i>B</i>','<i>AB</i>','<i>A</i> + <i>B</i>'],1,'Kalikan kedua ruas dari kiri dengan <i>A</i><sup>−1</sup>.'],
+['Pada aturan Cramer, <i>x</i> = ...',['<i>D</i><sub>x</sub> / <i>D</i>','<i>D</i> / <i>D</i><sub>x</sub>','<i>D</i><sub>x</sub> · <i>D</i>','<i>D</i> − <i>D</i><sub>x</sub>'],0,'<i>x</i> sama dengan <i>D</i><sub>x</sub> dibagi <i>D</i>.']],
+'matriks-invers3':[
+['Rumus invers dengan adjoin: <i>A</i><sup>−1</sup> = ...',['adj(<i>A</i>) · det <i>A</i>','adj(<i>A</i>) / det <i>A</i>','det <i>A</i> / adj(<i>A</i>)','adj(<i>A</i>) + det <i>A</i>'],1,'Adjoin dibagi determinan.'],
+['Berapa kofaktor yang dihitung untuk matriks 3×3?',['3','6','9','12'],2,'Satu kofaktor untuk tiap elemen: 3×3 = 9.']],
+'matriks-obe':[
+['Mana yang BUKAN operasi baris elementer?',['menukar dua baris','mengalikan satu baris dengan 0','mengalikan satu baris dengan 2','menambah kelipatan satu baris ke baris lain'],1,'Pengali baris harus tidak nol.'],
+['Bentuk eselon tereduksi dari matriks persegi yang punya invers adalah ...',['matriks nol','matriks identitas','matriks simetris','matriks diagonal'],1,'Itu sebabnya [<i>A</i> | <i>I</i>] menjadi [<i>I</i> | <i>A</i><sup>−1</sup>].']],
+'matriks-gauss':[
+['Matriks augmented [<i>A</i> | <i>B</i>] berisi ...',['hanya koefisien','koefisien dan konstanta ruas kanan','hanya konstanta','invers dari <i>A</i>'],1,'Kolom terakhir adalah konstanta di ruas kanan persamaan.'],
+['Gauss-Jordan berhenti ketika bagian kiri menjadi ...',['segitiga atas','matriks identitas','matriks nol','matriks simetris'],1,'Lalu kolom konstanta langsung berisi jawabannya.']],
+'matriks-rank':[
+['Rank matriks sama dengan banyak ...',['kolom','baris tak nol pada bentuk eselon','elemen nol','elemen diagonal'],1,'Itu definisi rank.'],
+[`Rank ${M('1 2;2 4')} adalah ...`,['0','1','2','4'],1,'Baris 2 adalah 2× baris 1, jadi hanya satu baris yang bebas.']],
+'matriks-cramer3':[
+['Aturan Cramer dapat dipakai jika ...',['<i>D</i> = 0','<i>D</i> ≠ 0','semua konstanta nol','matriksnya simetris'],1,'Karena ada pembagian dengan <i>D</i>.'],
+['Untuk menghitung <i>D</i><sub>x</sub> ...',['kolom <i>x</i> diganti kolom konstanta','baris <i>x</i> diganti baris nol','semua kolom ditukar','kolom konstanta dihapus'],0,'Itu cara membentuk <i>D</i><sub>x</sub>.']],
+'matriks-pangkat':[
+['<i>A</i>² berarti ...',['2<i>A</i>','<i>A</i>·<i>A</i>','<i>A</i> + <i>A</i>','<i>A</i><sup>T</sup>'],1,'Pangkat dua adalah perkalian matriks dengan dirinya sendiri.'],
+['Matriks idempoten memenuhi ...',['<i>A</i>² = <i>A</i>','<i>A</i>² = <i>O</i>','<i>A</i>² = <i>I</i>','<i>A</i><sup>T</sup> = <i>A</i>'],0,'Dikuadratkan tetap sama.']]
+};
+const quiz=id=>{const Z=QUIZ[id];return Z?`<section class="qz" data-id="${id}"><h3>Kuis singkat</h3>${Z.map(([t,o,a,e],i)=>`<div class="q" data-a="${a}"><p>${i+1}. ${t}</p><div class="o">${o.map((x,k)=>`<button>${'ABCD'[k]}. ${x}</button>`).join('')}</div><div class="fb" hidden><b></b> ${e}</div></div>`).join('')}<div class="qs"></div></section>`:''};
+function initQuiz(){
+ document.querySelectorAll('.qz').forEach(z=>{
+  const Qs=[...z.querySelectorAll('.q')],res=z.querySelector('.qs');let done=0,ok=0;
+  Qs.forEach(q=>{const ans=+q.dataset.a,bs=[...q.querySelectorAll('button')];
+   bs.forEach((b,i)=>b.onclick=()=>{
+    bs.forEach((x,k)=>{x.disabled=true;if(k==ans)x.classList.add('ok')});
+    if(i==ans)ok++;else b.classList.add('no');
+    const f=q.querySelector('.fb');f.querySelector('b').textContent=i==ans?'Benar!':'Belum tepat.';f.hidden=false;
+    if(++done==Qs.length){res.innerHTML=`Skor kamu: ${ok} dari ${Qs.length} <button class="tb rq">Ulangi kuis</button>`;res.querySelector('.rq').onclick=()=>{z.outerHTML=quiz(z.dataset.id);initQuiz()}}
+   })})});
+}
+function initAnim(){initQuiz();document.querySelectorAll('.vp').forEach(d=>d.ontoggle=()=>{if(d.open&&!d.querySelector('iframe'))d.insertAdjacentHTML('beforeend',`<iframe src="https://www.youtube-nocookie.com/embed/${d.dataset.v}" title="Video pendukung" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`)});document.querySelectorAll('.anim').forEach(el=>({mul:aMul,sar:aSar,idx:aIdx,inv:aInv,kof:aKof,seq:aSeq}[el.dataset.t](el)))}
 const A=[
 {id:"himpunan",t:"Himpunan",title:"Himpunan dan operasinya",s:"Gabungan, irisan, selisih, dan komplemen.",b:`
 <p>Himpunan adalah kumpulan objek yang terdefinisi jelas. Objeknya disebut anggota (elemen).</p>
@@ -502,7 +577,7 @@ function fill(){
 }
 function show(id){
  const a=A.find(x=>x.id===id),sib=A.filter(x=>x.t===a.t),i=sib.indexOf(a);
- app.innerHTML=`<article><a class="back" href="#" onclick="topic='${a.t}'">← ${a.t}</a><div style="font:13px var(--sans);color:var(--muted)">Bagian ${i+1} dari ${sib.length}</div><h2>${a.title}</h2>${vid(a.id)}${a.b}<div class="nav">${i>0?`<a href="#${sib[i-1].id}">← ${sib[i-1].title}</a>`:'<span></span>'}${i<sib.length-1?`<a href="#${sib[i+1].id}">${sib[i+1].title} →</a>`:''}</div></article>`;
+ app.innerHTML=`<article><a class="back" href="#" onclick="topic='${a.t}'">← ${a.t}</a><div style="font:13px var(--sans);color:var(--muted)">Bagian ${i+1} dari ${sib.length}</div><h2>${a.title}</h2>${vid(a.id)}${a.b}${quiz(a.id)}<div class="nav">${i>0?`<a href="#${sib[i-1].id}">← ${sib[i-1].title}</a>`:'<span></span>'}${i<sib.length-1?`<a href="#${sib[i+1].id}">${sib[i+1].title} →</a>`:''}</div></article>`;
  scrollTo(0,0);initAnim();
 }
 function route(){const h=location.hash.slice(1);A.some(a=>a.id===h)?show(h):list()}
