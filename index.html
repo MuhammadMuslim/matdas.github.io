@@ -624,9 +624,20 @@ const VA=()=>A.filter(a=>!HIDDEN.has(a.id));
 const chipsT=()=>['Semua',...new Set(VA().map(a=>a.t))];
 const pct=m=>{if(!m)return 0;const V=VA(),Z=V.filter(a=>QUIZ[a.id]),v=V.filter(a=>m.viewed&&m.viewed[a.id]).length,k=Z.filter(a=>m.quiz&&m.quiz[a.id]).length,n=V.length+Z.length;return n?Math.round((v+k)/n*100):0};
 const stt=id=>ME&&ME.viewed[id]?' · ✓ dibuka'+(ME.quiz[id]?` · kuis ${ME.quiz[id].terbaik}/${ME.quiz[id].total}`:''):'';
+let FB_ERR='';
 async function initFB(){
- if(!FB_CONFIG.projectId||!window.firebase)return;
- try{firebase.initializeApp(FB_CONFIG);await firebase.auth().signInAnonymously();db=firebase.firestore();FB_READY=true}catch(e){console.error(e)}
+ if(!FB_CONFIG.projectId){FB_ERR='FB_CONFIG masih kosong.';return}
+ if(!window.firebase){FB_ERR='Library Firebase gagal dimuat (cek koneksi internet atau ad-blocker).';return}
+ try{firebase.initializeApp(FB_CONFIG);await firebase.auth().signInAnonymously();db=firebase.firestore();FB_READY=true}
+ catch(e){console.error(e);FB_ERR=((e.code||'')+' '+(e.message||'')).trim()}
+}
+function fbHelp(){
+ const e=FB_ERR;
+ const h=/operation-not-allowed|admin-restricted/.test(e)?'Login Anonymous belum aktif. Buka Firebase Console → Authentication → Sign-in method → Anonymous → Enable.'
+  :/unauthorized-domain/.test(e)?'Domain situs ini belum diizinkan. Buka Authentication → Settings → Authorized domains, lalu tambahkan domain situs.'
+  :/api-key|configuration-not-found/.test(e)?'Konfigurasi Firebase tidak cocok. Pastikan Authentication sudah diaktifkan (Get started) dan FB_CONFIG benar.'
+  :/network/.test(e)?'Koneksi ke Firebase gagal. Cek internet lalu muat ulang.':'';
+ return `<p class="empty">Firebase belum terhubung.<br><small>${esc(e||'Penyebab tidak diketahui.')}</small></p>${h?`<p>${esc(h)}</p>`:''}`;
 }
 function loadLocal(){try{return JSON.parse(LS.get('matdas_me')||'null')}catch(e){return null}}
 function push(){
@@ -737,7 +748,7 @@ async function dosen(){
  scrollTo(0,0);
  const dz=document.getElementById('dz');
  if(FBP)await FBP;
- if(!FB_READY){dz.innerHTML='<p class="empty">Firebase belum terhubung. Isi FB_CONFIG di index.html lalu muat ulang halaman.</p>';return}
+ if(!FB_READY){dz.innerHTML=fbHelp();return}
  if(PIN_OK)return dash(dz);
  dz.innerHTML='<div class="pin"><p>Masukkan PIN dosen.</p><input id="pn" type="password" autocomplete="off" aria-label="PIN dosen"> <button class="tb pri" id="pg">Masuk</button><div class="ge" id="pe" role="alert"></div></div>';
  const go=async()=>{
@@ -819,7 +830,7 @@ function showQuiz(id){
 function route(){
  if(unsub){unsub();unsub=null}
  const h=location.hash.slice(1);
- if(h==='dosen'){renderProg();return dosen()}
+ if(h==='dosen'){const g=document.getElementById('gate');if(g)g.remove();renderProg();return dosen()}
  if(!ME)gate();
  renderProg();
  if(h.startsWith('kuis-')){const id=h.slice(5);if(QUIZ[id]&&A.some(a=>a.id===id))return showQuiz(id)}
