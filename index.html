@@ -133,6 +133,15 @@ footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);f
 .cfg .btns{justify-content:flex-start;margin:4px 0 6px}
 .ck{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:15px}
 .ck input{width:18px;height:18px;accent-color:var(--accent)}
+.gd .gtag{font:600 12px var(--sans);color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+.gdots{display:flex;gap:6px;margin:10px 0 6px}
+.gdots i{flex:1;height:6px;border-radius:9px;background:var(--soft)}
+.gdots i.on{background:var(--accent)}
+.gdots i.dn{background:var(--accent);opacity:.5}
+.gd ul,.gd ol{padding-left:22px;margin:8px 0}
+.gd li{margin:4px 0}
+.gd .nav{align-items:center}
+.gd .ck{margin-top:18px;font-family:var(--sans)}
 .dtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 </style>
 </head>
@@ -144,7 +153,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);f
 </div></header>
 <div class="prog" id="prog" hidden><div class="wrap"><span class="pt"></span><div class="pb"><i></i></div><b>0%</b><small></small></div></div>
 <main class="wrap" id="app"></main>
-<footer><div class="wrap">© 2026 <a href="https://ulim-dev.github.io/Profile.github.io/" target="_blank" rel="noopener noreferrer">ulim.dev</a> · <a href="#dosen">Masuk dosen</a></div></footer>
+<footer><div class="wrap">© 2026 <a href="https://ulim-dev.github.io/Profile.github.io/" target="_blank" rel="noopener noreferrer">ulim.dev</a> · <a href="#panduan">Panduan</a> · <a href="#dosen">Masuk dosen</a></div></footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -644,15 +653,15 @@ function push(){
  if(!ME)return;
  LS.set('matdas_me',JSON.stringify(ME));
  if(!FB_READY)return;
- db.collection(COL).doc(ME.nim).set({nim:ME.nim,nama:ME.nama,mulai:ME.mulai,viewed:ME.viewed,quiz:ME.quiz,progress:pct(ME),materiDibuka:Object.keys(ME.viewed).length,kuisSelesai:Object.keys(ME.quiz).length,terakhir:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(e=>console.error(e));
+ db.collection(COL).doc(ME.nim).set({nim:ME.nim,nama:ME.nama,mulai:ME.mulai,...(ME.panduan?{panduan:ME.panduan}:{}),viewed:ME.viewed,quiz:ME.quiz,progress:pct(ME),materiDibuka:Object.keys(ME.viewed).length,kuisSelesai:Object.keys(ME.quiz).length,terakhir:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(e=>console.error(e));
 }
 async function syncRemote(){
  if(!ME||!FB_READY)return;
- try{const d=await db.collection(COL).doc(ME.nim).get();if(d.exists){const x=d.data();ME.viewed={...(x.viewed||{}),...ME.viewed};ME.quiz={...(x.quiz||{}),...ME.quiz};ME.mulai=x.mulai||ME.mulai}}catch(e){console.error(e)}
+ try{const d=await db.collection(COL).doc(ME.nim).get();if(d.exists){const x=d.data();ME.viewed={...(x.viewed||{}),...ME.viewed};ME.quiz={...(x.quiz||{}),...ME.quiz};ME.mulai=x.mulai||ME.mulai;if(!ME.panduan&&x.panduan)ME.panduan=x.panduan}}catch(e){console.error(e)}
 }
 async function login(nama,nim){
  if(FBP)await FBP;
- ME={nama,nim,viewed:{},quiz:{},mulai:Date.now()};
+ ME={nama,nim,viewed:{},quiz:{},mulai:Date.now(),panduan:null};
  await syncRemote();push();renderMe();route();
 }
 function markViewed(id){if(!ME||ME.viewed[id])return;ME.viewed[id]=Date.now();push();renderProg()}
@@ -788,7 +797,7 @@ function drawDash(dz){
  const per=A.map(a=>{const v=L.filter(m=>m.viewed&&m.viewed[a.id]).length,k=L.filter(m=>m.quiz&&m.quiz[a.id]);return `<tr><td>${esc(a.title)}${HIDDEN.has(a.id)?' <i>(disembunyikan)</i>':''}</td><td>${v}</td><td>${QUIZ[a.id]?k.length:'-'}</td><td>${QUIZ[a.id]&&k.length?avg(k.map(m=>m.quiz[a.id].terbaik/m.quiz[a.id].total*100)):'-'}</td></tr>`}).join('');
  const rows=L.map(m=>`<tr data-id="${esc(m.id)}" class="${m.id===SEL?'sel':''}"><td><button class="tb" data-id="${esc(m.id)}">${esc(m.nim)}</button></td><td>${esc(m.nama)}</td><td><span class="mb"><i style="width:${m.p}%"></i></span>${m.p}%</td><td>${VA().filter(a=>m.viewed&&m.viewed[a.id]).length}/${VA().length}</td><td>${VA().filter(a=>QUIZ[a.id]&&m.quiz&&m.quiz[a.id]).length}/${VA().filter(a=>QUIZ[a.id]).length}</td><td>${Object.keys(m.quiz||{}).length?m.r+'%':'-'}</td><td>${fmt(tsMs(m))}</td></tr>`).join('');
  let det='';
- if(sel){det=`<h3>Laporan: ${esc(sel.nama)} (${esc(sel.nim)})</h3><p style="font-family:var(--sans);font-size:14px;color:var(--muted)">Mulai ${fmt(sel.mulai)} · terakhir aktif ${fmt(tsMs(sel))} · progres total ${sel.p}% · ${TOPS.map(t=>esc(t)+' '+tp(sel,t)+'%').join(' · ')}</p><div class="tw"><table><tr><th>Materi</th><th>Dibuka</th><th>Skor terbaik</th><th>Skor terakhir</th><th>Percobaan</th><th>Kuis terakhir</th></tr>${A.map(a=>{const z=sel.quiz&&sel.quiz[a.id];return `<tr><td>${esc(a.title)}</td><td>${fmt(sel.viewed&&sel.viewed[a.id])}</td><td>${z?z.terbaik+'/'+z.total:(QUIZ[a.id]?'belum':'-')}</td><td>${z?z.skor+'/'+z.total:'-'}</td><td>${z?z.percobaan:'-'}</td><td>${z?fmt(z.waktu):'-'}</td></tr>`}).join('')}</table></div>`}
+ if(sel){det=`<h3>Laporan: ${esc(sel.nama)} (${esc(sel.nim)})</h3><p style="font-family:var(--sans);font-size:14px;color:var(--muted)">Mulai ${fmt(sel.mulai)} · terakhir aktif ${fmt(tsMs(sel))} · panduan ${sel.panduan?fmt(sel.panduan):'belum dibaca'} · progres total ${sel.p}% · ${TOPS.map(t=>esc(t)+' '+tp(sel,t)+'%').join(' · ')}</p><div class="tw"><table><tr><th>Materi</th><th>Dibuka</th><th>Skor terbaik</th><th>Skor terakhir</th><th>Percobaan</th><th>Kuis terakhir</th></tr>${A.map(a=>{const z=sel.quiz&&sel.quiz[a.id];return `<tr><td>${esc(a.title)}</td><td>${fmt(sel.viewed&&sel.viewed[a.id])}</td><td>${z?z.terbaik+'/'+z.total:(QUIZ[a.id]?'belum':'-')}</td><td>${z?z.skor+'/'+z.total:'-'}</td><td>${z?z.percobaan:'-'}</td><td>${z?fmt(z.waktu):'-'}</td></tr>`}).join('')}</table></div>`}
  dz.innerHTML=`<div class="dtop"><span style="font:14px var(--sans);color:var(--muted)">Data tampil langsung (real-time).</span><button class="tb" id="csv">Unduh CSV</button></div>
 <div class="sm"><div><b>${L.length}</b><span>mahasiswa tercatat</span></div><div><b>${rataP}%</b><span>rata-rata progres</span></div><div><b>${tuntas}</b><span>selesai 100%</span></div><div><b>${adaKuis}</b><span>sudah mengerjakan kuis</span></div></div>
 <h3>Mahasiswa</h3>${L.length?`<div class="tw"><table><tr><th>NIM</th><th>Nama</th><th>Progres</th><th>Materi</th><th>Kuis</th><th>Rata skor</th><th>Terakhir aktif</th></tr>${rows}</table></div><p style="font:13px var(--sans);color:var(--muted)">Klik NIM untuk melihat laporan per orang.</p>`:'<p class="empty">Belum ada mahasiswa yang tercatat.</p>'}${det}
@@ -802,9 +811,30 @@ function csv(){
  const t=[head,...body].map(r=>r.map(q).join(';')).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='rekap-matdas.csv';a.click();
 }
+
+/* ===== Panduan (wajib dibaca sekali di awal) ===== */
+const GUIDE=[
+{t:'Selamat datang',b:'<p>Situs ini berisi ringkasan materi Matematika Dasar, contoh soal, pembahasan, dan kuis singkat untuk setiap materi.</p><p>Belajarmu <b>dicatat oleh dosen</b>: materi apa saja yang kamu buka dan hasil kuismu. Karena itu, baca panduan singkat ini sampai selesai sebelum mulai belajar.</p>'},
+{t:'Data dirimu',b:'<p>Nama dan NIM yang kamu isi tadi dipakai untuk mencatat progresmu. Pastikan <b>NIM benar</b>, karena laporan dosen disusun per NIM.</p><ul><li>Pindah HP atau laptop? Isi nama dan NIM yang sama, progresmu ikut terpulihkan.</li><li>Tombol <b>Keluar</b> di pojok atas dipakai kalau perangkat dipinjam orang lain.</li><li>Kalau terlanjur salah NIM, keluar lalu masuk lagi dengan NIM yang benar, dan kabari dosen.</li></ul>'},
+{t:'Alur belajar',b:'<ol><li>Di <b>beranda</b>, pilih topik atau cari materi.</li><li>Baca materinya dari atas: video (jika ada), penjelasan, contoh soal, dan animasi.</li><li>Di bagian bawah materi, tekan <b>Kerjakan kuis</b>. Kuis dibuka di halaman terpisah.</li><li>Selesai kuis, lanjut ke materi berikutnya lewat tombol di bawah.</li></ol><p>Di dalam satu topik, tombol <b>← dan →</b> memindahkanmu antar bagian.</p>'},
+{t:'Cara kerja kuis',b:'<ul><li>Baca materinya dulu sebelum mengerjakan kuis.</li><li>Setiap soal dijawab <b>satu kali</b>. Jawaban tidak bisa diubah setelah dipilih, dan penjelasannya langsung muncul.</li><li>Skor tampil setelah semua soal dijawab.</li><li>Kuis boleh diulang. Dosen dapat melihat skor terbaik dan jumlah percobaanmu.</li></ul>'},
+{t:'Bar progres',b:'<p>Bar di bawah header menunjukkan progres <b>topik yang sedang kamu buka</b>. Progres dihitung dari bagian yang sudah dibuka ditambah kuis yang sudah dikerjakan. Di beranda, kamu bisa melihat progres semua topik sekaligus.</p><p>Dosen bisa membuka materi secara bertahap, jadi sebagian materi mungkin belum muncul. Itu normal.</p>'},
+{t:'Siap mulai',b:'<p>Ringkasnya: isi data dengan benar, baca materi, kerjakan kuis, lalu lanjut ke materi berikutnya. Progresmu tercatat otomatis.</p><p>Panduan ini bisa dibaca lagi kapan saja lewat tautan <b>Panduan</b> di bagian bawah halaman.</p>'}
+];
+let gStep=0;
+function showGuide(){gStep=0;scrollTo(0,0);drawGuide();renderProg()}
+function drawGuide(){
+ const force=!ME||!ME.panduan,last=gStep===GUIDE.length-1,g=GUIDE[gStep];
+ app.innerHTML=`<article class="gd"><div class="gtag">${force?'Wajib dibaca sebelum mulai belajar':'Panduan penggunaan'}</div><div class="gdots" aria-hidden="true">${GUIDE.map((_,i)=>`<i class="${i<gStep?'dn':i===gStep?'on':''}"></i>`).join('')}</div><div style="font:13px var(--sans);color:var(--muted)">Langkah ${gStep+1} dari ${GUIDE.length}</div><h2>${g.t}</h2>${g.b}${last&&force?'<label class="ck"><input type="checkbox" id="gok"> Saya sudah membaca dan memahami panduan ini.</label>':''}<div class="nav">${gStep>0?'<button class="tb" id="gprev">← Sebelumnya</button>':'<span></span>'}${last?`<button class="tb pri" id="gfin"${force?' disabled':''}>${force?'Mulai belajar →':'Kembali ke beranda'}</button>`:'<button class="tb pri" id="gnext">Lanjut →</button>'}</div></article>`;
+ const $=id=>document.getElementById(id);
+ if($('gprev'))$('gprev').onclick=()=>{gStep--;scrollTo(0,0);drawGuide()};
+ if($('gnext'))$('gnext').onclick=()=>{gStep++;scrollTo(0,0);drawGuide()};
+ if($('gok'))$('gok').onchange=e=>{$('gfin').disabled=!e.target.checked};
+ if($('gfin'))$('gfin').onclick=()=>{if(force){if(!ME)return;ME.panduan=Date.now();push()}location.hash=''};
+}
 function list(){
  if(!chipsT().includes(topic))topic='Semua';
- app.innerHTML=`<div class="ctl"><div class="tpr" id="tpr"></div><input type="search" id="q" placeholder="Cari materi, misalnya limit" aria-label="Cari materi" value="${q.replace(/"/g,'&quot;')}"><div class="chips" id="ch"></div></div><div class="list" id="ls"></div>`;
+ app.innerHTML=`<div class="ctl"><div style="font:14px var(--sans)"><a href="#panduan">Panduan penggunaan</a></div><div class="tpr" id="tpr"></div><input type="search" id="q" placeholder="Cari materi, misalnya limit" aria-label="Cari materi" value="${q.replace(/"/g,'&quot;')}"><div class="chips" id="ch"></div></div><div class="list" id="ls"></div>`;
  const ch=document.getElementById('ch');
  chipsT().forEach(t=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.setAttribute('aria-pressed',t===topic);b.onclick=()=>{topic=t;draw()};ch.appendChild(b)});
  document.getElementById('q').oninput=e=>{q=e.target.value;fill()};fill();drawTopics();
@@ -832,6 +862,8 @@ function route(){
  const h=location.hash.slice(1);
  if(h==='dosen'){const g=document.getElementById('gate');if(g)g.remove();renderProg();return dosen()}
  if(!ME)gate();
+ if(ME&&!ME.panduan&&h!=='panduan'){history.replaceState(null,'','#panduan');return showGuide()}
+ if(h==='panduan')return showGuide();
  renderProg();
  if(h.startsWith('kuis-')){const id=h.slice(5);if(QUIZ[id]&&A.some(a=>a.id===id))return showQuiz(id)}
  A.some(a=>a.id===h)?show(h):list()
