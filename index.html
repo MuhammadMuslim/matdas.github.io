@@ -88,7 +88,8 @@ footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);f
 <svg viewBox="0 0 150 110" aria-hidden="true"><path d="M10 100H140M20 105V5" stroke="var(--muted)" stroke-width="1.2" fill="none"/><path d="M26 98C50 98 62 6 90 8S124 70 142 40" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="90" cy="8" r="4.5" fill="var(--accent)"/></svg></div>
 </div></header>
 <main class="wrap" id="app"></main>
-<footer><div class="wrap">Materi ditulis ulang secara orisinal sebagai bahan belajar. Cocokkan dengan silabus dosenmu.</div></footer>
+<footer><div class="wrap">© 2026 <a href="https://ulim-dev.github.io/Profile.github.io/" target="_blank" rel="noopener noreferrer">ulim.dev</a></div></footer>
+
 <script>
 const M=s=>{const r=s.split(';').map(x=>x.trim().split(/\s+/));return `<span class="mx" style="--c:${r[0].length}">${r.flat().map(c=>`<span>${c}</span>`).join('')}</span>`};
 const P=s=>s.split(';').map(r=>r.trim().split(/\s+/));
@@ -188,7 +189,7 @@ function aSeq(el){
 }
 const V1=['Dasar-Dasar Matriks','v1tlLgPxOlE'],V2=['Operasi pada Matriks','nPBdsLdQtzM'],V3=['Operasi pada Matriks Lanjutan','-W2CfcackKA'],V4=['Jenis-Jenis Matriks','r1DgnoTjA6Y'],V5=['Determinan pada Matriks','eFdGTUJhhxs'],V6=['Matriks Minor, Kofaktor, dan Adjoin','xsfnODRdm6g'];
 const VID={'matriks-pengertian':[V1],'matriks-elemen':[V1],'matriks-jenis':[V4],'matriks-khusus':[V4],'matriks-operasi':[V2],'matriks-sifat-operasi':[V3],'matriks-determinan':[V5],'matriks-kofaktor':[V6],'matriks-invers':[V6],'matriks-invers3':[V6]};
-const vid=id=>(VID[id]||[]).map(([t,v])=>`<details class="vp" data-v="${v}"><summary><span class="pi">▶</span><span><small>Video pendukung</small><b>${t}</b></span></summary><p class="vn"><a href="https://youtu.be/${v}" target="_blank" rel="noopener noreferrer">Buka di YouTube</a> jika pemutar tidak muncul.</p></details>`).join('');
+const vid=id=>(VID[id]||[]).map(([t,v])=>`<div class="vp"><small>▶ Tonton dulu sebelum membaca materi di bawah</small><b>${t}</b><iframe src="https://www.youtube-nocookie.com/embed/${v}" title="${t}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe><p class="vn"><a href="https://youtu.be/${v}" target="_blank" rel="noopener noreferrer">Buka di YouTube</a> jika pemutar tidak muncul.</p></div>`).join('');
 function initAnim(){document.querySelectorAll('.vp').forEach(d=>d.ontoggle=()=>{if(d.open&&!d.querySelector('iframe'))d.insertAdjacentHTML('beforeend',`<iframe src="https://www.youtube-nocookie.com/embed/${d.dataset.v}" title="Video pendukung" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`)});document.querySelectorAll('.anim').forEach(el=>({mul:aMul,sar:aSar,idx:aIdx,inv:aInv,kof:aKof,seq:aSeq}[el.dataset.t](el)))}
 const A=[
 {id:"himpunan",t:"Himpunan",title:"Himpunan dan operasinya",s:"Gabungan, irisan, selisih, dan komplemen.",b:`
